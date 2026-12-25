@@ -1,3 +1,5 @@
+import InstallButton from './InstallButton.jsx'
+
 // The app's name on every screen. On a result it also leads back to a new check.
 export default function Masthead({ onHome }) {
   const name = (
@@ -16,6 +18,7 @@ export default function Masthead({ onHome }) {
       ) : (
         <span className="brand">{name}</span>
       )}
+      <InstallButton />
     </header>
   )
 }
