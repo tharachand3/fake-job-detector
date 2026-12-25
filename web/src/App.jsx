@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { checkMessage } from './checkMessage.js'
+import AlreadyPaid from './components/AlreadyPaid.jsx'
 import Examination from './components/Examination.jsx'
 import Masthead from './components/Masthead.jsx'
 import MessageForm from './components/MessageForm.jsx'
+import TrackRecord from './components/TrackRecord.jsx'
 import { changeScreen, prefersReducedMotion, wait } from './motion.js'
 
 const READ_MS = 1100 // the scan always gets this long, so a fast answer still reads as "read"
@@ -60,6 +62,7 @@ export default function App() {
               problem={problem}
               takeFocus={returning}
             />
+            <TrackRecord />
           </>
         ) : (
           <Examination
@@ -69,6 +72,7 @@ export default function App() {
             onEdit={() => goBack(text)}
           />
         )}
+        {stage !== 'checking' && <AlreadyPaid />}
       </main>
     </>
   )
