@@ -1,0 +1,155 @@
+{
+  "data": {
+    "train_rows": 14304,
+    "train_fakes": 693,
+    "test_rows": 3576,
+    "test_fakes": 173
+  },
+  "thresholds": {
+    "caution": 0.45924868854261697,
+    "danger": 0.7869232506101717
+  },
+  "experiments": [
+    {
+      "name": "Always say “real”",
+      "pr_auc": 0.04844798657718121,
+      "accuracy": 0.9515520134228188,
+      "precision": 0.0,
+      "recall": 0.0,
+      "caught": 0,
+      "missed": 693,
+      "false_alarms": 0,
+      "correctly_cleared": 13611
+    },
+    {
+      "name": "Words only (TF-IDF + logistic regression)",
+      "pr_auc": 0.8101841013670702,
+      "accuracy": 0.9658836689038032,
+      "precision": 0.9904306220095693,
+      "recall": 0.2987012987012987,
+      "caught": 207,
+      "missed": 486,
+      "false_alarms": 2,
+      "correctly_cleared": 13609
+    },
+    {
+      "name": "+ class_weight=balanced",
+      "pr_auc": 0.8335089582601072,
+      "accuracy": 0.9746923937360179,
+      "precision": 0.7289073305670816,
+      "recall": 0.7604617604617605,
+      "caught": 527,
+      "missed": 166,
+      "false_alarms": 196,
+      "correctly_cleared": 13415
+    },
+    {
+      "name": "+ threshold tuned for recall",
+      "pr_auc": 0.8335089582601072,
+      "accuracy": 0.9532997762863534,
+      "precision": 0.5104427736006684,
+      "recall": 0.8816738816738817,
+      "caught": 611,
+      "missed": 82,
+      "false_alarms": 586,
+      "correctly_cleared": 13025
+    },
+    {
+      "name": "+ 9 hand-written clues",
+      "pr_auc": 0.8194142341495321,
+      "accuracy": 0.9714765100671141,
+      "precision": 0.6770186335403726,
+      "recall": 0.7864357864357865,
+      "caught": 545,
+      "missed": 148,
+      "false_alarms": 260,
+      "correctly_cleared": 13351
+    },
+    {
+      "name": "+ India messages (this one ships)",
+      "pr_auc": 0.8126254797176723,
+      "accuracy": 0.9672119686800895,
+      "precision": 0.6281464530892449,
+      "recall": 0.7922077922077922,
+      "caught": 549,
+      "missed": 144,
+      "false_alarms": 325,
+      "correctly_cleared": 13286
+    }
+  ],
+  "test": {
+    "caution": {
+      "accuracy": 0.9706375838926175,
+      "precision": 0.6504424778761062,
+      "recall": 0.8497109826589595,
+      "caught": 147,
+      "missed": 26,
+      "false_alarms": 79,
+      "correctly_cleared": 3324
+    },
+    "danger": {
+      "accuracy": 0.977069351230425,
+      "precision": 0.9099099099099099,
+      "recall": 0.5838150289017341,
+      "caught": 101,
+      "missed": 72,
+      "false_alarms": 10,
+      "correctly_cleared": 3393
+    }
+  },
+  "india_synthetic": {
+    "messages": 80,
+    "scams": 40,
+    "pr_auc": {
+      "Kaggle only": 0.7063220584037122,
+      "With India messages, words only": 0.7105679316034186,
+      "With India messages, words + clues": 0.8053723733714011
+    },
+    "before": {
+      "accuracy": 0.575,
+      "precision": 0.8,
+      "recall": 0.2,
+      "caught": 8,
+      "missed": 32,
+      "false_alarms": 2,
+      "correctly_cleared": 38
+    },
+    "after": {
+      "accuracy": 0.7125,
+      "precision": 0.7428571428571429,
+      "recall": 0.65,
+      "caught": 26,
+      "missed": 14,
+      "false_alarms": 9,
+      "correctly_cleared": 31
+    }
+  },
+  "india_mine": null,
+  "india_real_dev": {
+    "messages": 79,
+    "scams": 39,
+    "pr_auc": {
+      "Kaggle only": 0.6760942986889233,
+      "With India messages, words only": 0.953101433377272,
+      "With India messages, words + clues": 0.9505346876949229
+    },
+    "before": {
+      "accuracy": 0.5443037974683544,
+      "precision": 0.6363636363636364,
+      "recall": 0.1794871794871795,
+      "caught": 7,
+      "missed": 32,
+      "false_alarms": 4,
+      "correctly_cleared": 36
+    },
+    "after": {
+      "accuracy": 0.8607594936708861,
+      "precision": 0.9117647058823529,
+      "recall": 0.7948717948717948,
+      "caught": 31,
+      "missed": 8,
+      "false_alarms": 3,
+      "correctly_cleared": 37
+    }
+  }
+}
