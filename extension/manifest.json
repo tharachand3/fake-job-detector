@@ -1,0 +1,8 @@
+{
+  "manifest_version": 3,
+  "name": "Is this job offer fake?",
+  "description": "Select a job message on any page, right-click, and check it for signs of a scam.",
+  "version": "1.0.0",
+  "permissions": ["contextMenus"],
+  "background": { "service_worker": "background.js" }
+}
