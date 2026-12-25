@@ -6,6 +6,8 @@ import Masthead from './components/Masthead.jsx'
 import MessageForm from './components/MessageForm.jsx'
 import TrackRecord from './components/TrackRecord.jsx'
 import { changeScreen, prefersReducedMotion, wait } from './motion.js'
+import { OFFLINE_PROBLEM } from './serverNotice.js'
+import { useServer } from './useServer.js'
 
 const READ_MS = 1100 // the scan always gets this long, so a fast answer still reads as "read"
 
@@ -15,6 +17,7 @@ export default function App() {
   const [verdict, setVerdict] = useState(null)
   const [problem, setProblem] = useState('')
   const [returning, setReturning] = useState(false)
+  const server = useServer()
 
   function show(next) {
     setStage(next)
@@ -22,6 +25,10 @@ export default function App() {
   }
 
   async function check() {
+    if (!navigator.onLine) {
+      setProblem(OFFLINE_PROBLEM)
+      return
+    }
     setProblem('')
     setReturning(true)
     const answer = checkMessage(text).then(
@@ -61,6 +68,7 @@ export default function App() {
               onCheck={check}
               problem={problem}
               takeFocus={returning}
+              server={server}
             />
             <TrackRecord />
           </>
@@ -68,6 +76,7 @@ export default function App() {
           <Examination
             text={text}
             verdict={verdict}
+            waking={server.state === 'waking'}
             onRestart={() => goBack('')}
             onEdit={() => goBack(text)}
           />

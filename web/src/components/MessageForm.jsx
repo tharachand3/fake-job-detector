@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { OFFLINE_PROBLEM } from '../serverNotice.js'
+import ServerNotice from './ServerNotice.jsx'
 
 const EXAMPLES = [
   {
@@ -18,10 +20,11 @@ We would like to schedule a 45 minute technical interview with our engineering t
 ]
 const canPaste = () => typeof navigator !== 'undefined' && Boolean(navigator.clipboard?.readText)
 
-export default function MessageForm({ text, onText, onCheck, problem, takeFocus }) {
+export default function MessageForm({ text, onText, onCheck, problem, takeFocus, server }) {
   const [hint, setHint] = useState('')
   const box = useRef(null)
-  const error = hint || problem
+  // Offline already has its own notice, so the same words are not shown twice.
+  const error = hint || (problem === OFFLINE_PROBLEM && server.state === 'offline' ? '' : problem)
 
   // After a result or an error, put keyboard users back where they were.
   useEffect(() => {
@@ -86,6 +89,7 @@ export default function MessageForm({ text, onText, onCheck, problem, takeFocus 
       {/* Notices sit with the button, so they stay in view while it does. */}
       <div className="dock">
         {error && <p id="error" className="error" role="alert">{error}</p>}
+        <ServerNotice state={server.state} since={server.since} />
         <button type="submit" className="cta">Check this message</button>
         <p id="privacy">Checked, then forgotten. Nothing is saved.</p>
       </div>
