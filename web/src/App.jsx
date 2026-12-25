@@ -1,7 +1,75 @@
+import { useState } from 'react'
+import { checkMessage } from './checkMessage.js'
+import Examination from './components/Examination.jsx'
+import Masthead from './components/Masthead.jsx'
+import MessageForm from './components/MessageForm.jsx'
+import { changeScreen, prefersReducedMotion, wait } from './motion.js'
+
+const READ_MS = 1100 // the scan always gets this long, so a fast answer still reads as "read"
+
 export default function App() {
+  const [text, setText] = useState('')
+  const [stage, setStage] = useState('writing') // writing, checking or result
+  const [verdict, setVerdict] = useState(null)
+  const [problem, setProblem] = useState('')
+  const [returning, setReturning] = useState(false)
+
+  function show(next) {
+    setStage(next)
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }
+
+  async function check() {
+    setProblem('')
+    setReturning(true)
+    const answer = checkMessage(text).then(
+      (value) => ({ value }),
+      (error) => ({ error }),
+    )
+    await changeScreen(() => show('checking'))
+    const [{ value, error }] = await Promise.all([answer, wait(prefersReducedMotion() ? 0 : READ_MS)])
+    await changeScreen(() => {
+      if (error) {
+        setProblem(error.message)
+        show('writing')
+      } else {
+        setVerdict(value)
+        show('result')
+      }
+    })
+  }
+
+  function goBack(nextText) {
+    changeScreen(() => {
+      setText(nextText)
+      setVerdict(null)
+      show('writing')
+    })
+  }
+
   return (
-    <main>
-      <h1>Offer check</h1>
-    </main>
+    <>
+      <Masthead onHome={stage === 'result' ? () => goBack('') : null} />
+      <main>
+        {stage === 'writing' ? (
+          <>
+            <MessageForm
+              text={text}
+              onText={(value) => { setText(value); setProblem('') }}
+              onCheck={check}
+              problem={problem}
+              takeFocus={returning}
+            />
+          </>
+        ) : (
+          <Examination
+            text={text}
+            verdict={verdict}
+            onRestart={() => goBack('')}
+            onEdit={() => goBack(text)}
+          />
+        )}
+      </main>
+    </>
   )
 }

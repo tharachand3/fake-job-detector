@@ -1,0 +1,122 @@
+import { useEffect, useRef, useState } from 'react'
+import { highlight } from '../highlight.js'
+import { VERDICTS, warningText } from '../verdicts.js'
+
+const SLOW_MS = 4000
+const list = new Intl.ListFormat('en-IN')
+
+// Shows the message while it is being read (`verdict` is null) and after, so
+// the sheet stays in place when the stamp lands and the evidence is marked.
+export default function Examination({ text, verdict, waking, onEdit, onRestart }) {
+  const [active, setActive] = useState(null)
+  const [slow, setSlow] = useState(false)
+  const [shared, setShared] = useState('')
+  const heading = useRef(null)
+
+  useEffect(() => {
+    if (verdict) heading.current.focus({ preventScroll: true })
+  }, [verdict])
+
+  useEffect(() => {
+    if (verdict) return
+    const timer = setTimeout(() => setSlow(true), SLOW_MS)
+    return () => clearTimeout(timer)
+  }, [verdict])
+
+  const words = verdict && VERDICTS[verdict.level]
+  const isLow = verdict?.level === 'low'
+  let signs = []
+  if (verdict) signs = isLow ? verdict.also_spotted : [...verdict.reasons, ...verdict.also_spotted]
+  const point = (number) => ({
+    className: active === number ? 'active' : undefined,
+    onPointerEnter: () => setActive(number),
+    onPointerLeave: () => setActive(null),
+  })
+
+  async function warn() {
+    const message = warningText(verdict, window.location.origin)
+    try {
+      if (navigator.share) {
+        await navigator.share({ text: message })
+      } else {
+        await navigator.clipboard.writeText(message)
+        setShared('Copied. Paste it in your chat.')
+      }
+    } catch {
+      // Closing the share sheet is not a problem worth reporting.
+    }
+  }
+
+  return (
+    <section className="exam" data-level={verdict?.level} aria-labelledby="verdict" aria-busy={!verdict}>
+      <h1 id="verdict" ref={heading} tabIndex={-1}>
+        {verdict ? words.title : 'Reading the message'}
+      </h1>
+      {verdict && <p className="score-line">Scam score <strong>{verdict.score}</strong> of 100</p>}
+
+      <div className={verdict ? 'sheet letter' : 'sheet letter scanning'}>
+        <p>
+          {highlight(text, signs.map((sign) => sign.quote)).map((piece, i) =>
+            piece.number ? (
+              <mark key={i} style={{ '--order': piece.number }} {...point(piece.number)}>
+                {piece.text}
+                <sup aria-label={`sign ${piece.number}`}>{piece.number}</sup>
+              </mark>
+            ) : (
+              piece.text
+            ),
+          )}
+        </p>
+      </div>
+
+      {!verdict && (
+        <div className="waiting" role="status">
+          {waking && <p>Waking the free server up first. After a quiet spell this takes about a minute.</p>}
+          {slow && !waking && <p>This is taking longer than usual. The server may be waking up, which can take a minute.</p>}
+        </div>
+      )}
+
+      {verdict && (
+        <div className="findings">
+          <p className="advice">{words.advice}</p>
+          {signs.length > 0 && (
+            <>
+              <h2>{words.signs}</h2>
+              <ol>
+                {signs.map((sign, i) => (
+                  <li key={sign.title + sign.quote} {...point(i + 1)}>
+                    <SignText sign={sign} />
+                  </li>
+                ))}
+              </ol>
+            </>
+          )}
+          {isLow && (
+            <>
+              <h2>None of these showed up</h2>
+              <ul className="absent">
+                {verdict.not_found.map((title) => <li key={title}>{title}</li>)}
+              </ul>
+              <p className="small">
+                Words that lowered the score: {list.format(verdict.reasons.map((r) => r.quote ?? r.title))}.
+              </p>
+            </>
+          )}
+          <div className="next">
+            <button type="button" className="cta" onClick={onRestart}>Check another</button>
+            {!isLow && <button type="button" className="ghost" onClick={warn}>Warn a friend</button>}
+            <button type="button" className="ghost" onClick={onEdit}>Edit this message</button>
+          </div>
+          {shared && <p className="small" role="status">{shared}</p>}
+          <p className="caveat small">The score is not a probability. A program made it, and it can be wrong.</p>
+        </div>
+      )}
+    </section>
+  )
+}
+
+// A clue leads with what it means. A single word leads with the word itself.
+function SignText({ sign: { kind, title, quote } }) {
+  if (!quote) return title
+  return kind === 'word' ? <><q>{quote}</q><small>{title}</small></> : <>{title}<small><q>{quote}</q></small></>
+}
