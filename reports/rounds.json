@@ -1,0 +1,89 @@
+{
+  "dev_messages": 79,
+  "dev_scams": 39,
+  "test_messages": 40,
+  "test_scams": 20,
+  "rounds": [
+    {
+      "name": "Round 0",
+      "change": "Shipped model: Kaggle + 80 synthetic messages",
+      "pr_auc": 0.8385846730859841,
+      "precision": 0.8214285714285714,
+      "recall": 0.5897435897435898,
+      "false_alarms": 5,
+      "missed": 16,
+      "polite_score": 84,
+      "email_pr_auc": 0.9354365079365079
+    },
+    {
+      "name": "Round 1",
+      "change": "+ real messages, same weight as before (20%)",
+      "pr_auc": 0.961107538959184,
+      "precision": 0.967741935483871,
+      "recall": 0.7692307692307693,
+      "false_alarms": 1,
+      "missed": 9,
+      "polite_score": 89,
+      "email_pr_auc": 1.0
+    },
+    {
+      "name": "Round 2",
+      "change": "Real messages weigh more (35%)",
+      "pr_auc": 0.9649380912606266,
+      "precision": 1.0,
+      "recall": 0.7692307692307693,
+      "false_alarms": 0,
+      "missed": 9,
+      "polite_score": 89,
+      "email_pr_auc": 1.0
+    },
+    {
+      "name": "Round 3",
+      "change": "Drop the synthetic messages, keep real ones (35%)",
+      "pr_auc": 0.9825259325292788,
+      "precision": 1.0,
+      "recall": 0.6923076923076923,
+      "false_alarms": 0,
+      "missed": 12,
+      "polite_score": 91,
+      "email_pr_auc": 0.9909090909090909
+    }
+  ],
+  "test": {
+    "before": {
+      "round": "Round 0",
+      "pr_auc": 0.7804797468896467,
+      "email_pr_auc": 0.9614769489769491,
+      "caution": {
+        "precision": 0.8571428571428571,
+        "recall": 0.6,
+        "false_alarms": 2,
+        "missed": 8
+      },
+      "danger": {
+        "precision": 0.875,
+        "recall": 0.35,
+        "false_alarms": 1,
+        "missed": 13
+      }
+    },
+    "after": {
+      "round": "Round 2",
+      "pr_auc": 0.9276651175982046,
+      "email_pr_auc": 0.9707362082362084,
+      "caution": {
+        "precision": 0.875,
+        "recall": 0.7,
+        "false_alarms": 2,
+        "missed": 6
+      },
+      "danger": {
+        "precision": 1.0,
+        "recall": 0.6,
+        "false_alarms": 0,
+        "missed": 8
+      }
+    }
+  },
+  "test_emails": 13
+}
