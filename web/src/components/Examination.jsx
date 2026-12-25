@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { highlight } from '../highlight.js'
 import { VERDICTS, warningText } from '../verdicts.js'
+import Stamp, { InkFilter } from './Stamp.jsx'
 
 const SLOW_MS = 4000
 const list = new Intl.ListFormat('en-IN')
@@ -49,12 +50,14 @@ export default function Examination({ text, verdict, waking, onEdit, onRestart }
 
   return (
     <section className="exam" data-level={verdict?.level} aria-labelledby="verdict" aria-busy={!verdict}>
+      <InkFilter />
       <h1 id="verdict" ref={heading} tabIndex={-1}>
         {verdict ? words.title : 'Reading the message'}
       </h1>
-      {verdict && <p className="score-line">Scam score <strong>{verdict.score}</strong> of 100</p>}
+      {verdict && <p className="visually-hidden">Scam score <strong>{verdict.score}</strong> of 100</p>}
 
       <div className={verdict ? 'sheet letter' : 'sheet letter scanning'}>
+        {verdict && <Stamp level={verdict.level} label={words.stamp} score={verdict.score} />}
         <p>
           {highlight(text, signs.map((sign) => sign.quote)).map((piece, i) =>
             piece.number ? (
