@@ -1,0 +1,406 @@
+/* Offer check: an office desk where a message gets stamped.
+   Copier paper, blue-black pen ink, and the two stamp-pad inks every Indian
+   office keeps: violet for "seen", red for "rejected". */
+:root {
+  --paper: #f2f3f8;
+  --sheet: #fff;
+  --ink: #15153a;
+  --ink-soft: #505176;
+  --rule: #d4d6e5;
+  --violet: #5a2db8;
+  --violet-deep: #46209a;
+  --violet-tint: #ebe5fa;
+  --red: #c4122f;
+  --teal: #0b6b5c;
+  --verdict: var(--violet);
+  --pad: clamp(1.25rem, 5vw, 3rem);
+  --wide: 72rem;
+  --radius: 1.125rem;
+
+  color: var(--ink);
+  background-color: var(--paper);
+  /* Faint dots, like the grid on a printed form. */
+  background-image: radial-gradient(circle at 1px 1px, rgb(21 21 58 / 0.08) 1px, transparent 0);
+  background-size: 22px 22px;
+  font: 420 1.0625rem/1.55 'Anek Latin Variable', system-ui, sans-serif;
+  color-scheme: light;
+  -webkit-tap-highlight-color: transparent;
+}
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.28s; }
+
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100dvh; overflow-x: clip; }
+h1, h2, h3, p, ol, ul { margin: 0; }
+a { color: inherit; text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--violet); outline-offset: 3px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+main { width: min(100%, var(--wide)); margin-inline: auto; }
+
+/* The one display style: Anek at its narrowest and heaviest. Anek comes from
+   Ek Type in Mumbai; its width axis lets one family be both poster and text. */
+.headline, .exam h1, .record h2 .big, .paid h2 {
+  font-weight: 800;
+  font-stretch: 75%;
+  line-height: 0.86;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+
+/* Masthead */
+.masthead {
+  width: min(100%, var(--wide));
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 4rem;
+  padding: 0.75rem var(--pad);
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: 750;
+  font-stretch: 88%;
+  font-size: 1.125rem;
+  letter-spacing: -0.005em;
+}
+.mark { width: 1.75rem; height: 1.75rem; rotate: -6deg; }
+.mark rect { fill: var(--violet); }
+.mark path { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Chips: small rounded buttons, all at least 44px tall for thumbs. */
+.chip {
+  min-height: 2.75rem;
+  padding: 0 1.05rem;
+  border: 1.5px solid var(--rule);
+  border-radius: 999px;
+  background: var(--sheet);
+  font-weight: 620;
+  font-size: 0.9375rem;
+  transition: border-color 0.15s, background 0.15s;
+}
+.chip:hover { border-color: var(--ink-soft); }
+.chip.strong { background: var(--violet-tint); border-color: transparent; color: var(--violet-deep); }
+
+/* Intake: the message box is the first thing, because using it is the point. */
+.intake { padding: 0.75rem var(--pad) 0; }
+.headline { font-size: clamp(3.4rem, 17.4vw, 8.75rem); }
+.headline span { display: block; }
+.lede { margin-top: 1.125rem; max-width: 34ch; color: var(--ink-soft); font-size: 1.125rem; line-height: 1.45; text-wrap: pretty; }
+
+.sheet {
+  position: relative;
+  background: var(--sheet);
+  border-radius: var(--radius);
+  box-shadow: 0 1px 0 var(--rule), 0 22px 44px -28px rgb(21 21 58 / 0.45);
+}
+.intake .sheet { margin-top: 1.75rem; }
+textarea {
+  display: block;
+  width: 100%;
+  min-height: 10.5rem;
+  max-height: 60vh;
+  field-sizing: content;
+  padding: 1.25rem 1.25rem 0.75rem;
+  border: 0;
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: none;
+  font: inherit;
+  font-size: 1.125rem;
+  line-height: 1.6;
+  color: inherit;
+  resize: none;
+}
+textarea:focus-visible { outline: none; }
+.sheet:focus-within { box-shadow: 0 0 0 3px var(--violet), 0 22px 44px -28px rgb(21 21 58 / 0.45); }
+textarea::placeholder { color: var(--ink-soft); opacity: 0.85; }
+.sheet-tools { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0.25rem 1rem 1rem; }
+
+.error { margin-bottom: 0.625rem; padding: 0.75rem 1rem; border-radius: 0.875rem; background: #fbe7ea; color: var(--red); font-weight: 620; line-height: 1.4; }
+
+.server p {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.25rem 0.625rem;
+  margin-bottom: 0.625rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.875rem;
+  background: var(--violet-tint);
+  font-size: 1rem;
+  line-height: 1.4;
+}
+.server strong { font-weight: 700; grid-column: auto / span 2; }
+.server .pulse + strong { grid-column: auto; }
+.server .seconds { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--violet-deep); }
+.server .detail { grid-column: 1 / -1; color: var(--ink-soft); }
+.pulse { width: 0.625rem; height: 0.625rem; border-radius: 50%; background: var(--violet); animation: pulse 1.2s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: 0.25; scale: 0.7; } }
+
+/* The button stays in reach of the thumb while the message scrolls. */
+.dock {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  margin: 0.75rem calc(-1 * var(--pad)) 0;
+  padding: 0.75rem var(--pad) max(0.875rem, env(safe-area-inset-bottom));
+  background: linear-gradient(to bottom, rgb(242 243 248 / 0), var(--paper) 1rem);
+}
+.cta {
+  width: 100%;
+  min-height: 3.75rem;
+  padding: 0.5rem 1.5rem;
+  border: 0;
+  border-radius: 0.875rem;
+  background: var(--violet);
+  color: #fff;
+  font-weight: 750;
+  font-stretch: 86%;
+  font-size: 1.25rem;
+  letter-spacing: 0.005em;
+  transition: background 0.15s, scale 0.12s;
+}
+.cta:hover { background: var(--violet-deep); }
+.cta:active { scale: 0.98; }
+#privacy { margin-top: 0.5rem; text-align: center; font-size: 0.9375rem; color: var(--ink-soft); }
+
+/* Track record */
+.record { padding: 5.5rem var(--pad) 4.5rem; display: grid; gap: 2rem; }
+.record h2 { font-weight: 650; }
+.record h2 .big { display: block; font-size: clamp(7rem, 40vw, 15rem); color: var(--violet); }
+.record h2 span:last-child { display: block; max-width: 15ch; margin-top: 0.5rem; font-size: 1.625rem; font-stretch: 88%; line-height: 1.1; }
+.tally { display: grid; gap: 0.625rem; }
+.tally > p { font-weight: 650; font-size: 0.9375rem; }
+.tally > p + .ads + p { margin-top: 0.75rem; }
+.ads { display: grid; grid-template-columns: repeat(10, minmax(0, 1.75rem)); gap: 0.5rem; }
+/* Each mark is a small round stamp: inked if caught, a dashed ring if missed. */
+.ads i { aspect-ratio: 1; border-radius: 50%; background: var(--violet); box-shadow: inset 0 0 0 2px var(--violet), inset 0 0 0 4px #fff3; }
+.ads .missed { background: none; box-shadow: none; border: 2px dashed var(--red); }
+/* Genuine messages: an empty ring if cleared, red if it was wrongly flagged. */
+.ads .clear { background: none; box-shadow: inset 0 0 0 2px var(--teal); }
+.ads .false-alarm { background: var(--red); box-shadow: none; }
+.record-notes { display: grid; gap: 0.875rem; max-width: 40ch; color: var(--ink-soft); }
+
+/* Help: the one dark band, because it is for an emergency. */
+.paid {
+  margin-top: 1rem;
+  padding: 3.5rem var(--pad) max(4rem, env(safe-area-inset-bottom));
+  border-radius: 1.75rem 1.75rem 0 0;
+  background: var(--ink);
+  color: var(--paper);
+}
+.paid h2 { font-size: clamp(2.75rem, 12vw, 5.5rem); max-width: 10ch; }
+.call {
+  display: grid;
+  gap: 0.375rem;
+  margin-top: 2rem;
+  padding: 1.25rem 1.375rem;
+  border-radius: var(--radius);
+  background: var(--red);
+  color: #fff;
+  text-decoration: none;
+  transition: scale 0.12s;
+}
+.call:active { scale: 0.98; }
+.call span { font-weight: 800; font-stretch: 78%; font-size: 2.5rem; line-height: 1; }
+.call small { font-size: 1rem; line-height: 1.4; color: #fff; }
+.paid ol { margin-top: 1.5rem; padding: 0; list-style: none; counter-reset: step 1; }
+.paid li {
+  counter-increment: step;
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  gap: 0.25rem 0.75rem;
+  padding: 1.25rem 0;
+  border-top: 1px solid rgb(242 243 248 / 0.18);
+}
+.paid li::before { content: counter(step); grid-row: span 2; font-weight: 800; font-stretch: 78%; font-size: 1.5rem; line-height: 1.1; color: #b9a6f2; }
+.paid h3 { font-weight: 720; font-size: 1.375rem; line-height: 1.2; }
+.paid p { color: #c9cadb; max-width: 44ch; }
+
+/* Examination */
+.exam { padding: 0.5rem var(--pad) 3.5rem; }
+.exam[data-level='danger'] { --verdict: var(--red); }
+.exam[data-level='low'] { --verdict: var(--teal); }
+.exam h1 { font-size: clamp(3rem, 14vw, 6.75rem); color: var(--verdict); outline: none; }
+.exam[aria-busy='true'] h1 { color: var(--ink); }
+.score-line { margin-top: 0.75rem; font-size: 1.125rem; color: var(--ink-soft); }
+.score-line strong { font-weight: 800; color: var(--verdict); }
+
+.letter { margin-top: 1.75rem; padding: 1.375rem 1.25rem 1.625rem; font-size: 1.125rem; line-height: 1.8; }
+.letter:has(.stamp) { margin-top: 5.75rem; padding-top: 4.25rem; animation: thump 0.3s 0.4s ease-out; }
+.letter > p { white-space: pre-wrap; overflow-wrap: anywhere; }
+@keyframes thump { 35% { translate: 0 4px; } }
+
+/* While reading: a line of light moves down the sheet. */
+.scanning { overflow: clip; color: var(--ink-soft); }
+.scanning::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: var(--violet);
+  box-shadow: 0 0 24px 8px rgb(90 45 184 / 0.28);
+  animation: scan 1.6s cubic-bezier(.45, 0, .55, 1) infinite alternate;
+}
+@keyframes scan { to { top: calc(100% - 3px); } }
+.waiting p { margin-top: 1rem; padding: 0.875rem 1rem; border-radius: 0.875rem; background: var(--violet-tint); }
+
+/* The stamp, pressed across the top edge of the sheet. */
+.stamp {
+  position: absolute;
+  top: -4.25rem;
+  right: 0.5rem;
+  z-index: 2;
+  width: min(15rem, 70%);
+  color: var(--verdict);
+  transform: rotate(-8deg);
+  filter: url(#ink);
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  animation: stamp 0.7s cubic-bezier(.2, .9, .3, 1.2) both;
+}
+.stamp svg { display: block; width: 100%; overflow: visible; }
+.stamp text { fill: currentColor; font-family: 'Anek Latin Variable', sans-serif; font-stretch: 75%; }
+.stamp-word { font-weight: 800; letter-spacing: 0.04em; }
+.stamp-score { font-size: 15px; font-weight: 700; letter-spacing: 0.18em; }
+.stamp-edge { fill: none; stroke: currentColor; stroke-width: 6; }
+.stamp-edge.thin { stroke-width: 2; }
+@keyframes stamp {
+  0% { opacity: 0; transform: translateY(-2.5rem) scale(1.9) rotate(-1deg); }
+  55% { opacity: 1; transform: scale(0.94) rotate(-9deg); }
+  78% { transform: scale(1.03) rotate(-8deg); }
+  100% { transform: rotate(-8deg); }
+}
+
+/* The evidence, marked as if with a highlighter, one stroke after another
+   once the stamp has landed. */
+mark {
+  --hl: color-mix(in srgb, var(--verdict) 24%, transparent);
+  color: inherit;
+  font-weight: 650;
+  padding: 0 0.08em;
+  background: linear-gradient(var(--hl), var(--hl)) 0 92% / 100% 42% no-repeat;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  animation: highlight 0.45s calc(0.85s + var(--order) * 0.2s) ease-out backwards;
+  transition: background-size 0.2s;
+}
+mark.active { background-size: 100% 100%; }
+@keyframes highlight { from { background-size: 0% 42%; } }
+sup {
+  display: inline-grid;
+  place-items: center;
+  width: 1.3em;
+  height: 1.3em;
+  margin-left: 0.2em;
+  border-radius: 50%;
+  background: var(--verdict);
+  color: #fff;
+  font-size: 0.62em;
+  font-weight: 750;
+  line-height: 1;
+  vertical-align: 0.55em;
+}
+
+.findings { margin-top: 2rem; }
+.advice {
+  padding: 1.125rem 1.25rem;
+  border-left: 6px solid var(--verdict);
+  border-radius: 0 0.875rem 0.875rem 0;
+  background: var(--sheet);
+  font-weight: 650;
+  font-stretch: 94%;
+  font-size: 1.3125rem;
+  line-height: 1.32;
+  text-wrap: pretty;
+}
+.findings h2 { margin: 2.5rem 0 0.5rem; font-weight: 800; font-stretch: 78%; font-size: 2rem; line-height: 1; }
+.findings ol, .findings ul { padding: 0; list-style: none; }
+.findings ol { counter-reset: sign; }
+.findings ol li {
+  counter-increment: sign;
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  gap: 0 0.5rem;
+  padding: 0.875rem 0;
+  border-top: 1px solid var(--rule);
+  font-weight: 650;
+  line-height: 1.35;
+}
+.findings ol li::before {
+  content: counter(sign);
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--verdict);
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 750;
+  transition: scale 0.15s;
+}
+.findings ol li.active::before { scale: 1.18; }
+.absent li { padding: 0.5rem 0 0.5rem 1.5rem; border-top: 1px solid var(--rule); position: relative; line-height: 1.35; }
+.absent li::before { content: ''; position: absolute; left: 0.25rem; top: 0.95rem; width: 0.625rem; height: 0.3rem; border: solid var(--teal); border-width: 0 0 2px 2px; rotate: -45deg; }
+small { display: block; font-size: 0.9375rem; font-weight: 420; color: var(--ink-soft); }
+q { overflow-wrap: anywhere; }
+.small { margin-top: 1rem; font-size: 0.9375rem; color: var(--ink-soft); }
+
+.next { display: grid; gap: 0.625rem; margin-top: 2.25rem; }
+.ghost {
+  min-height: 3.25rem;
+  padding: 0.5rem 1.25rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 0.875rem;
+  background: none;
+  font-weight: 650;
+  font-size: 1.0625rem;
+  white-space: nowrap;
+  transition: background 0.15s;
+}
+.ghost:hover { background: var(--sheet); }
+
+/* Wider screens: words on the left, the sheet on the right. */
+@media (min-width: 60rem) {
+  .intake {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    grid-template-areas: 'head sheet' 'lede sheet' '. dock';
+    grid-template-rows: auto 1fr;
+    column-gap: 4rem;
+    padding-top: 3rem;
+  }
+  .headline { grid-area: head; font-size: clamp(4rem, 8.4vw, 8.75rem); }
+  .lede { grid-area: lede; margin-top: 2.25rem; }
+  .intake .sheet { grid-area: sheet; margin-top: 0; }
+  .dock { grid-area: dock; position: static; margin: 0.875rem 0 0; padding: 0; background: none; }
+  textarea { min-height: 18rem; }
+  .record { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; padding-block: 8rem 6rem; }
+  .tally { grid-column: 1 / -1; }
+  .ads { grid-template-columns: repeat(20, minmax(0, 2.25rem)); }
+  .record-notes { grid-row: 1; grid-column: 2; }
+  .paid { margin-inline: var(--pad); border-radius: 1.75rem; margin-bottom: var(--pad); padding: 4.5rem 4rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0 4rem; }
+  .paid h2 { grid-row: span 2; }
+  .call { margin-top: 0; }
+  .exam { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-areas: 'title title' 'score score' 'letter findings' 'waiting findings'; column-gap: 4rem; align-items: start; }
+  .exam h1 { grid-area: title; }
+  .score-line { grid-area: score; }
+  .letter { grid-area: letter; }
+  .waiting { grid-area: waiting; }
+  .findings { grid-area: findings; margin-top: 5.75rem; }
+  .next { grid-template-columns: auto auto auto; justify-content: start; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .scanning::after { display: none; }
+}
