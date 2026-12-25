@@ -1,0 +1,54 @@
+import pytest
+
+from detector.features import find_clues, normalise
+
+SHOULD_MATCH = [
+    ("asks_money", "Pay a refundable registration fee of Rs 999 to confirm"),
+    ("asks_money", "Send ₹1,500 for your training kit"),
+    ("urgency", "Reply within 24 hours or the seat is gone"),
+    ("free_email", "Write to hr.team@gmail.com"),
+    ("chat_only", "Contact HR on Telegram @hiring_desk"),
+    ("chat_only", "Message us at wa.me/910000000000"),
+    ("easy_money", "Earn Rs 5000 daily from home"),
+    ("no_interview", "You are directly selected, no interview needed"),
+    ("sensitive_info", "Share your Aadhaar and bank details"),
+    ("micro_tasks", "Just like YouTube videos and get paid"),
+    ("masked_link", "Apply at bit.ly/3xyz"),
+]
+SHOULD_NOT_MATCH = [
+    ("asks_money", "We never charge a registration fee at any stage"),
+    ("asks_money", "There is no application fee."),
+    ("asks_money", "You will manage client payments and fee schedules"),
+    ("free_email", "Write to careers@acme.example"),
+    ("no_interview", "The interview is on Monday"),
+    ("sensitive_info", "Experience with bank reconciliation"),
+    ("easy_money", "Stipend: Rs 20,000 per month"),
+]
+
+
+@pytest.mark.parametrize("clue,text", SHOULD_MATCH)
+def test_clue_found(clue, text):
+    assert clue in find_clues(text)
+
+
+@pytest.mark.parametrize("clue,text", SHOULD_NOT_MATCH)
+def test_clue_not_found(clue, text):
+    assert clue not in find_clues(text)
+
+
+def test_negated_mention_does_not_hide_a_real_one():
+    text = "There is no interview fee. Pay the registration fee of Rs 500 today."
+    assert "asks_money" in find_clues(text)
+
+
+def test_kaggle_placeholders_and_real_contacts_normalise_alike():
+    assert normalise("mail #EMAIL_0a1b#").split() == normalise("mail a.b@c.com").split()
+    assert normalise("see #URL_0a1b#").split() == normalise("see https://x.io/a").split()
+
+
+def test_quote_keeps_the_whole_amount():
+    assert find_clues("Pay Rs 1,499 today")["asks_money"] == "Pay Rs 1,499"
+
+
+def test_quote_keeps_the_whole_phrase():
+    assert find_clues("pay a refundable registration fee")["asks_money"] == "refundable registration fee"
