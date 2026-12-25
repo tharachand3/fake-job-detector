@@ -7,12 +7,20 @@ import MessageForm from './components/MessageForm.jsx'
 import TrackRecord from './components/TrackRecord.jsx'
 import { changeScreen, prefersReducedMotion, wait } from './motion.js'
 import { OFFLINE_PROBLEM } from './serverNotice.js'
+import { sharedText } from './sharedText.js'
 import { useServer } from './useServer.js'
 
 const READ_MS = 1100 // the scan always gets this long, so a fast answer still reads as "read"
 
+function firstText() {
+  const text = sharedText(window.location)
+  // Clear a shared message from the address, so reopening the app starts fresh.
+  if (window.location.search || window.location.hash) history.replaceState(null, '', '/')
+  return text
+}
+
 export default function App() {
-  const [text, setText] = useState('')
+  const [text, setText] = useState(firstText)
   const [stage, setStage] = useState('writing') // writing, checking or result
   const [verdict, setVerdict] = useState(null)
   const [problem, setProblem] = useState('')
