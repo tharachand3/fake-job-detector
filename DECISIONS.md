@@ -227,3 +227,25 @@ Two more mistakes were in the same clue. "We will **pay Rs 15,000** per month as
 
 **Still open.** Nothing runs the tests by itself on a push. A GitHub Actions file would do it, but it is a new part of the project, so it is left as a choice.
 
+### 16. The README did not match the project
+
+**What was wrong.**
+
+- The reason for keeping the hand-written clues was a number (a gain of 0.170) from before the real messages were added. With today's model the gain is 0.095 on synthetic messages and nothing on the 79 real ones.
+- The picture of the home page showed an older result (147 fake ads), and both picture descriptions were of an older design.
+- The commands had comments after them. In the Windows Command Prompt, `#` does not start a comment, so `uvicorn api.main:app  # http://...` stopped with an error.
+- The Chrome extension opened 127.0.0.1, though the app is live.
+- "Dear" had become a new shortcut word, and the README said that this kind of problem was solved.
+
+**Options.**
+
+1. Remove the weak numbers. The page looks better, and the first good interview question breaks it.
+2. Say what the reports say, also where it is not flattering.
+
+**Chosen: 2.** Every number was compared with `reports/`, and the ones that did not match were corrected or dated. The notebook was run again with the current model.
+
+**Still open.**
+
+- "Dear student, your interview is on Thursday at 10 am. Please bring your resume." scores 61. This needs more genuine messages and a new training, not a special rule.
+- The cross-validation tables in `reports/` were made before entries 1 and 2. The saved model gives the same test counts with the new rules, but training again would move those tables a little.
+

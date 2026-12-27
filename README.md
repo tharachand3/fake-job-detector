@@ -2,9 +2,9 @@
 
 Paste a job mail or WhatsApp message. The app scores how closely it resembles known scams and highlights the warning signs.
 
-![The home page: a UV lamp over the headline "Hold your job offer up to the light" reveals common scam phrases](docs/home.jpg)
+![The home page: the headline "Before you pay, paste it here" beside a box for the message, with Paste, Fake example and Real example buttons](docs/home.jpg)
 
-![A fake internship message with its evidence glowing under the lamp](docs/scam.jpg)
+![A fake internship message with a red "Likely scam" stamp on it. Four tricks are marked in the text and listed beside it](docs/scam.jpg)
 
 **Live:** https://fake-job-detector-4hqk.onrender.com (free plan: the first visit after a quiet spell takes about a minute to wake up)
 
@@ -38,7 +38,7 @@ Caught and false alarms are counted at score 0.44, the old "be careful" line. Ro
 | Before (round 0) | 0.780 | 12 caught, 2 false alarms | 7 caught, 1 false alarm |
 | After (round 2) | 0.928 | 14 caught, 2 false alarms | 12 caught, 0 false alarms |
 
-40 messages is a small test. One message more or less moves recall by 5 points.
+40 messages is a small test. One message more or less moves recall by 5 points. After the clue rules were corrected on 27 December 2026, the shipped model was run on it once more to see that nothing had changed: the counts are the same, and no choice was made from it.
 
 ### Kaggle postings
 
@@ -68,18 +68,21 @@ The 80 synthetic messages in `data/india_synthetic.csv` were written for this pr
 
 ## Decisions
 
+What was wrong, the options and the reason for each later fix are in [DECISIONS.md](DECISIONS.md). These are the decisions about the model.
+
 - **Split by ad, not by row.** Scammers repost ads. With a random split, 67 of 173 test fakes had an identical description in the train set.
 - **Favour recall.** A missed scam costs a student money. A false alarm costs a minute of checking. The "be careful" threshold maximises F2, which gives recall more weight.
-- **Keep the clues although they lower the Kaggle score.** They cost about 0.015 PR-AUC there and gain 0.170 on India messages, which is what the app is for.
-- **Logistic regression.** Each reason shown is that feature's exact share of the decision. The model file is 0.6 MB and the whole app uses about 150 MB of memory.
+- **Keep the clues although they lower the Kaggle score.** They cost about 0.014 PR-AUC there. On the Indian messages they gain 0.095 on the 80 synthetic ones (0.711 to 0.805) and make no real difference on the 79 real ones (0.953 against 0.951). They stay because "asks you to pay" is a reason a student can check, and a list of words is not. Before the real messages were added, the gain on the synthetic ones was 0.170.
+- **Logistic regression.** Each reason shown is that feature's exact share of the decision. The model file is 0.6 MB and the whole app uses about 180 MB of memory.
 
 ## What didn't work
 
 - **Short, polite messages.** "Kindly send your resume for the customer service job. Our manager will meet you at the office on Friday." scored 84 out of 100 without a single clue in it, and after adding real messages it scores 90. In a message this short every word counts for a lot, and "send", "customer service" and "kindly" all push the same way. The real genuine messages are almost all notices and postings, and the real scams are mostly WhatsApp chats and SMS, so the model also learns how a message is written, not only what it asks for. The fix is real genuine messages that are short and chatty, such as an HR's WhatsApp text.
 - **Notices against chats.** The same reason is why the table above also scores emails alone: emails are the one kind of message on both sides. There the gain is small (0.935 to 1.000 on dev, 0.961 to 0.971 on the locked test), so much of the overall gain may come from the style difference.
-- **The first synthetic messages taught the wrong lesson.** Almost only the scams said "Kindly" and "Rs", so a genuine offer that began "Dear candidate, you are selected" scored 90. Real Indian offices write like that all the time. Rewording 22 of the genuine messages brought it down to 37, and `tests/test_data.py` now checks that such words appear on both sides. PR-AUC on the India messages fell from 0.867 to 0.817. The old number was partly the model recognising a writing style.
+- **The first synthetic messages taught the wrong lesson.** Almost only the scams said "Kindly" and "Rs", so a genuine offer that began "Dear candidate, you are selected" scored 90. Real Indian offices write like that all the time. Rewording 22 of the genuine messages brought it down to 37, and `tests/test_data.py` now checks that such words appear on both sides of the synthetic messages. PR-AUC on the India messages fell from 0.867 to 0.817. The old number was partly the model recognising a writing style.
+- **"Dear" became the next shortcut.** The same thing happened with the real messages: "dear" is in 12 of the scams the model learnt from and in only 3 of the genuine ones, so it now weighs more than "asks you to pay". "Dear student, your interview is on Thursday at 10 am. Please bring your resume." scores 61, and with "Hello" it scores 15. Longer genuine mails are mostly fine. The cure is more genuine messages that begin with "Dear", not a rule against one word.
 - **Shortcut words.** "accion", a real company's name, is one of the strongest "scam" words. "hyderabad" lowers the score. Neither is a real clue.
-- **Two clues earn nothing.** Urgency has a weight near zero, because genuine ads are urgent too (5.4% of them, against 8.9% of the fakes). The free email clue is even negative: Kaggle masks every address, so the model learnt it from a handful of messages. The page still points both out, but they never raise a score.
+- **Two clues earn nothing.** Urgency has a weight near zero, because genuine ads are urgent too (5.4% of them, against 8.9% of the fakes). The free email clue is even negative: Kaggle masks every address, so the model learnt it from a handful of messages. The page still points both out, also on a green result, but they never raise a score.
 - **Accuracy.** The model that never catches a scam scores 95.2%.
 - **Not tried:** BERT.
 
@@ -91,12 +94,13 @@ An Indian office checks a document by stamping it, so that is what the page does
 
 - One typeface, Anek Latin from Ek Type in Mumbai. Its width axis gives a narrow, heavy poster style for headlines and a normal width for reading.
 - The stamp's worn edges come from an SVG filter (noise that cuts small gaps, then warps the outline), so no image is downloaded.
-- The message box is the first thing on the page, and the Check button stays in reach of the thumb. Paste reads the clipboard in one tap. Warn a friend shares the signs, never the message itself.
+- The message box is the first thing on the page, and the Check button stays in reach of the thumb. Paste reads the clipboard in one tap. Warn a friend shares the tricks, never the message itself.
+- It reads English only, and says so when a message has Hindi, Telugu or other letters in it.
 - It works from 320 px wide, with a keyboard, with a screen reader and with reduced motion (the stamp then simply appears).
 
 ## On a phone, as an app
 
-On Android, open the live link in Chrome and tap **Install as an app** on the page, or Chrome's menu (⋮) > **Install app**. It then opens from the home screen without the browser bar. To check a WhatsApp message, long-press it, tap **Share** and pick **Offer check**.
+On Android, open the live link in Chrome and tap **Install app** on the page, or Chrome's menu (⋮) > **Install app**. It then opens from the home screen without the browser bar. To check a WhatsApp message, long-press it, tap **Share** and pick **Offer check**.
 
 Three things make a web page installable:
 
@@ -112,28 +116,47 @@ Chrome turns an installed page into a real Android app package (a WebAPK), so a 
 
 You need Python 3.12 or newer and Node 22.12 or newer.
 
+On Linux or a Mac:
+
 ```bash
-python -m venv .venv
-source .venv/bin/activate      # Windows Command Prompt: .venv\Scripts\activate
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -r requirements-dev.txt
-cd web && npm install && npm run build && cd ..
-uvicorn api.main:app          # http://127.0.0.1:8000, API docs at /docs
+cd web
+npm install
+npm run build
+cd ..
+uvicorn api.main:app
 ```
 
-For live reload while editing the page, also run `npm run dev` in `web/`.
+On Windows, in Command Prompt:
 
-```bash
-python -m pytest              # API and model tests (page tests: npm test in web/)
-python -m detector.add        # add a real message, with private details masked
-python -m detector.download   # dataset, 50 MB, checked by SHA-256
-python -m detector.train      # retrain and rewrite reports/, about 3 minutes
-python -m detector.rounds     # compare the retraining rounds on real messages, about 3 minutes
+```bat
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements-dev.txt
+cd web
+npm install
+npm run build
+cd ..
+uvicorn api.main:app
 ```
+
+Then open http://127.0.0.1:8000. The API docs are at http://127.0.0.1:8000/docs. For live reload while editing the page, also run `npm run dev` in `web/`.
+
+| Command | What it does |
+|---|---|
+| `python -m pytest` | API and model tests |
+| `npm test` (in `web/`) | Page tests |
+| `python -m detector.add` | Adds a real message, with private details masked |
+| `python -m detector.download` | Gets the dataset, 50 MB, checked by SHA-256 |
+| `python -m detector.train` | Trains again and rewrites `reports/`, about 3 minutes |
+| `python -m detector.rounds` | Compares the training rounds on real messages, about 3 minutes |
 
 **Deploy:** push to GitHub, then on Render choose New > Blueprint and pick the repo. `render.yaml` does the rest. The free plan sleeps after 15 idle minutes, and waking it takes about a minute.
 To host the page separately, build it with `VITE_API_URL` set to the API's address, and set `ALLOWED_ORIGINS` on the API to the page's address.
 
-**Chrome extension:** set `APP_URL` in `extension/background.js`, open `chrome://extensions`, turn on Developer mode, and load the `extension` folder. Select text on any page, right-click, and choose "Check this job message".
+**Chrome extension:** open `chrome://extensions`, turn on Developer mode, and load the `extension` folder. Select text on any page, right-click, and choose "Check this job message". It opens the live app. To use your own copy, change `APP_URL` in `extension/background.js`.
 
 ## Files
 
@@ -150,5 +173,6 @@ To host the page separately, build it with `VITE_API_URL` set to the API's addre
 | `web/` | The React page |
 | `web/public/manifest.webmanifest`, `web/sw/sw.js` | What makes the page installable and work offline |
 | `notebooks/walkthrough.ipynb` | The ideas, one at a time |
+| `DECISIONS.md` | Every fix: what was wrong, the options, why this one |
 
 Data: [Real / Fake Job Posting Prediction](https://www.kaggle.com/datasets/shivamb/real-or-fake-fake-jobposting-prediction) on Kaggle.
