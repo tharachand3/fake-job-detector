@@ -168,3 +168,23 @@ Two more mistakes were in the same clue. "We will **pay Rs 15,000** per month as
 | The installed app was locked upright. | Removed the `orientation` line from the manifest. | Nothing on the page needs it, and some people have their phone fixed sideways. |
 | On a laptop window about 1000 px wide, the three buttons under a result ran past the edge, and "Check another" broke into two lines. | The row wraps when it is short of space. | One line of CSS, and no new breakpoint. |
 
+### 12. Each check used about 65 times more processor time than it needed
+
+**What was wrong.** A profile of 20 checks showed two wastes. First, 92% of the time went into building the list of 30,000 word names, again for every message, though it never changes. Second, the maths library started a thread for each processor it could see and kept them all busy waiting. On the free server, which has a fraction of one processor, both are felt.
+
+| | Processor time per check | Processor time to start |
+|---|---|---|
+| Before | about 118 ms | 1.6 s |
+| One maths thread | 29 ms | 1.0 s |
+| One maths thread, and the names kept | 1.8 ms | 1.0 s |
+
+**Options.**
+
+1. Pay for a bigger server. It hides the waste.
+2. Keep the names after the first time (`lru_cache`), and allow one maths thread.
+3. Replace pandas and scikit-learn on the server with hand-written code. Faster to start, but there would then be two versions of the same maths to keep equal.
+
+**Chosen: 2.** Three lines, and the scores do not change. "Measure first" is the lesson here: reading the code, the model's own maths looks like the slow part, and it is not.
+
+**Checked.** All tests, and the timing above (a 4-core machine, median of three runs).
+

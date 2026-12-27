@@ -9,6 +9,9 @@ RUN npm run build
 
 FROM python:3.13-slim
 WORKDIR /app
+# The free server has a fraction of one processor. By default the maths library starts
+# a thread for every processor it sees, and those threads only get in each other's way.
+ENV OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 COPY requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
 COPY detector/ detector/

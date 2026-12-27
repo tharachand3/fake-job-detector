@@ -10,10 +10,10 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from detector.explain import NotEnoughText, explain, load_model
+from detector.explain import NotEnoughText, explain, feature_names
 
 app = FastAPI(title="Fake job offer detector")
-load_model()  # fail at startup, not on the first visitor
+feature_names()  # loads the model too: fail at startup, not on the first visitor
 
 app.add_middleware(GZipMiddleware)
 # Only needed when the page is hosted on a different address from the API.

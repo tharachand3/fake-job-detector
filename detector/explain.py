@@ -25,6 +25,12 @@ def load_model():
     return joblib.load(MODEL_PATH)
 
 
+@lru_cache
+def feature_names():
+    """All 30,000 of them. Building the list took most of the time of a check, and it never changes."""
+    return load_model()["model"].named_steps["features"].get_feature_names_out()
+
+
 def find_in_message(feature: str, text: str) -> str | None:
     """The words of `feature` as the sender wrote them, including the small words in between."""
     between = r"\W+(?:\w+\W+){0,4}?"
@@ -51,7 +57,7 @@ def explain(text: str, top: int = 3) -> dict:
     score = float(classifier.predict_proba([row])[0, 1])
     level = next((lv for lv in ("danger", "caution") if score >= saved["thresholds"][lv]), "low")
 
-    names = features.get_feature_names_out()
+    names = feature_names()
     pushes = [(float(classifier.coef_[0, c] * row[c]), names[c]) for c in columns]
     # A flagged message is explained by what raised the score, a clear one by what lowered it.
     direction = -1 if level == "low" else 1
