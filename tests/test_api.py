@@ -21,7 +21,7 @@ def check(text):
 
 def test_obvious_scam_is_flagged_with_three_reasons():
     body = check(SCAM).json()
-    assert body["level"] in ("caution", "danger")
+    assert body["level"] == "danger"
     assert len(body["reasons"]) == 3
     assert all(r["push"] > 0 for r in body["reasons"])
 

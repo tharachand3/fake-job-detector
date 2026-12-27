@@ -5,8 +5,9 @@ import struct
 from pathlib import Path
 
 import pytest
+from fastapi.testclient import TestClient
 
-from api.main import cache_header
+from api.main import WEB, app, cache_header
 
 PUBLIC = Path(__file__).resolve().parent.parent / "web/public"
 MANIFEST = json.loads((PUBLIC / "manifest.webmanifest").read_text())
@@ -61,3 +62,15 @@ def test_files_with_fixed_names_are_always_checked_for_a_new_version(path):
 def test_built_files_with_a_hash_in_their_name_are_kept():
     assert "immutable" in cache_header("/assets/index-CY-4s9J3.js")
     assert cache_header("/api/check") is None
+
+
+@pytest.mark.skipif(not (WEB / "index.html").exists(), reason="build the page first: npm run build in web/")
+def test_the_server_sends_the_built_page_with_the_right_headers():
+    client = TestClient(app)
+    for path, kind in [("/", "text/html"), ("/sw.js", "text/javascript"), ("/manifest.webmanifest", "application/manifest+json")]:
+        response = client.get(path)
+        assert response.status_code == 200
+        assert response.headers["content-type"].startswith(kind)
+        assert response.headers["cache-control"] == "no-cache"
+    script = next((WEB / "assets").glob("*.js"))
+    assert "immutable" in client.get(f"/assets/{script.name}").headers["cache-control"]

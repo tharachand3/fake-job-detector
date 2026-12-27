@@ -214,3 +214,16 @@ Two more mistakes were in the same clue. "We will **pay Rs 15,000** per month as
 
 **Checked.** 5 new tests in `tests/test_add.py`.
 
+### 15. The tests stayed green when the app was broken
+
+**What was wrong.** Three things were broken on purpose in a scratch copy: the part that serves the page, the cache headers, and the order of the levels (so that "This looks like a scam" could never appear). All 62 Python tests still passed. The test for an obvious scam accepted "be careful" as well, and the cache test called the function directly without asking the app.
+
+**Options.**
+
+1. Aim for a coverage number. A line can be run by a test and still not be checked by it.
+2. Break the code on purpose, and add a test wherever nothing fails. This is called mutation testing, done by hand.
+
+**Chosen: 2.** The new tests ask the real app for the real built page, check a score exactly on each line, and check that the saved model, the pinned scikit-learn and the report belong together. Each of the breaks now fails at least one test.
+
+**Still open.** Nothing runs the tests by itself on a push. A GitHub Actions file would do it, but it is a new part of the project, so it is left as a choice.
+
