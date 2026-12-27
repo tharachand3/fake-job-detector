@@ -11,8 +11,10 @@ function serviceWorker() {
     name: 'service-worker',
     apply: 'build',
     generateBundle(_, bundle) {
-      const files = Object.keys(bundle).filter((name) => !name.endsWith('.map') && name !== 'index.html')
-      const publicFiles = ['manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png']
+      // Vietnamese letters and the big icons are left out. The page never uses them,
+      // and the phone fetches the icons itself when someone installs the app.
+      const files = Object.keys(bundle).filter((name) => !/\.map$|^index\.html$|vietnamese/.test(name))
+      const publicFiles = ['manifest.webmanifest', 'icon.svg', 'icon-192.png']
       const appFiles = [...files, ...publicFiles].map((name) => `/${name}`).sort()
       const template = readFileSync(new URL('./sw/sw.js', import.meta.url), 'utf8')
       // A new version whenever any saved file changes, so phones fetch it again.
