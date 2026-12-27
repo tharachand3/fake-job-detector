@@ -83,10 +83,10 @@ def test_quote_keeps_the_whole_phrase():
     assert find_clues("pay a refundable registration fee")["asks_money"] == "refundable registration fee"
 
 
-@pytest.mark.parametrize("text", ["Salary Rs 500" + " " * 19_000 + "x", "Rs 1" + "\n" * 19_000, "rs " + "1" * 19_000])
+@pytest.mark.parametrize("text", ["Salary Rs 500" + " " * 19_000 + "x", "Rs 1" + "\n" * 19_000, "1" * 20_000, "a." * 10_000, "www." * 5_000])
 def test_a_strange_message_cannot_keep_the_server_busy(text):
     # The worst of these once needed hours. The limit is loose, so a slow laptop passes too.
     start = time.perf_counter()
     find_clues(text)
     normalise(text)
-    assert time.perf_counter() - start < 5
+    assert time.perf_counter() - start < 1

@@ -28,7 +28,9 @@ _CLUES = {
     ),
     "free_email": (
         "Uses a free email address, not a company one",
-        r"[\w.+-]+@(?:gmail|yahoo|hotmail|outlook|rediffmail|ymail|proton(?:mail)?)\.\w+",
+        # The first part means "start at the beginning of the address". Without it, a
+        # long word with no @ in it is tried again from each of its letters.
+        r"(?<![\w.+-])[\w.+-]+@(?:gmail|yahoo|hotmail|outlook|rediffmail|ymail|proton(?:mail)?)\.\w+",
     ),
     "chat_only": (
         "Moves you to WhatsApp or Telegram",
@@ -130,7 +132,7 @@ PHONE = rf"(?<![\d-])(?!{_NOT_PHONE})\+?\d(?:[\s-]*\d){{9,}}"
 def normalise(text: str) -> str:
     """Kaggle hides contacts as #EMAIL_ab12#; real messages contain real ones. Make them match."""
     text = html.unescape(text)
-    text = re.sub(r"#EMAIL_\w+#|[\w.+-]+@[\w-]+\.[\w.-]+", " emailaddress ", text)
+    text = re.sub(r"#EMAIL_\w+#|(?<![\w.+-])[\w.+-]+@[\w-]+\.[\w.-]+", " emailaddress ", text)
     text = re.sub(r"#URL_\w+#|https?://\S+|www\.\S+", " weblink ", text)
     text = re.sub(rf"#PHONE_\w+#|{PHONE}", " phonenumber ", text)
     return text.lower()
