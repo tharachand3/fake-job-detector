@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { VERDICTS, hasUnreadWords, warningText } from './verdicts.js'
+import { VERDICTS, hasUnreadWords, signsHeading, warningText } from './verdicts.js'
 
 const scam = {
   level: 'danger',
   score: 96,
-  reasons: [{ title: 'Asks you to pay' }, { title: 'Moves you to WhatsApp or Telegram' }],
+  reasons: [{ kind: 'clue', title: 'Asks you to pay' }, { kind: 'word', title: 'Common in scam posts' }],
+  also_spotted: [{ kind: 'clue', title: 'Moves you to WhatsApp or Telegram' }],
 }
 
 test('every level has a stamp, a title and advice', () => {
@@ -14,16 +15,19 @@ test('every level has a stamp, a title and advice', () => {
   }
 })
 
-test('a warning names the signs and the score, and links the checker', () => {
+test('a warning names the tricks and the score, and links the checker', () => {
   const text = warningText(scam, 'https://example.com')
   assert.match(text, /score 96 of 100/)
-  assert.match(text, /asks you to pay and moves you to whatsapp or telegram/)
+  assert.match(text, /It asks you to pay and moves you to WhatsApp or Telegram\./)
   assert.ok(text.endsWith('https://example.com'))
 })
 
-test('a clean result lists no warning signs', () => {
-  const text = warningText({ level: 'low', score: 8, reasons: [{ title: 'Mentions an interview' }] }, 'x')
-  assert.doesNotMatch(text, /interview/)
+test('when only words raised the score, no trick is claimed', () => {
+  const words = [{ kind: 'word', title: 'Common in scam posts' }, { kind: 'word', title: 'Common in scam posts' }]
+  const text = warningText({ level: 'danger', score: 90, reasons: words, also_spotted: [] }, 'x')
+  assert.equal(text, 'I checked a job offer with Offer check: this looks like a scam (score 90 of 100). Check yours before you pay anything: x')
+  assert.match(signsHeading('danger', words), /No known trick/)
+  assert.equal(signsHeading('danger', scam.reasons), VERDICTS.danger.signs)
 })
 
 test('spots words the model cannot read, but not a stray symbol', () => {

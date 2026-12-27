@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { highlight } from '../highlight.js'
-import { VERDICTS, hasUnreadWords, warningText } from '../verdicts.js'
+import { VERDICTS, hasUnreadWords, signsHeading, warningText } from '../verdicts.js'
 import Stamp, { InkFilter } from './Stamp.jsx'
 
 const SLOW_MS = 4000
@@ -84,7 +84,7 @@ export default function Examination({ text, verdict, waking, onEdit, onRestart }
           <p className="advice">{words.advice}</p>
           {signs.length > 0 && (
             <>
-              <h2>{words.signs}</h2>
+              <h2>{signsHeading(verdict.level, signs)}</h2>
               <ol>
                 {signs.map((sign, i) => (
                   <li key={sign.title + sign.quote} {...point(i + 1)}>

@@ -79,3 +79,16 @@ Two more mistakes were in the same clue. "We will **pay Rs 15,000** per month as
 
 **Checked.** New tests in `web/src/verdicts.test.js` and `web/src/checkMessage.test.js`.
 
+### 5. "Warn a friend" sent broken English
+
+**What was wrong.** Many results are explained by single words, and each of those has the title "Common in scam posts". So the text for a friend read: "It common in scam posts, common in scam posts and common in scam posts." The heading on the page, "What gave it away", also promised a trick when there was none. The old test used only hand-written clues, so it passed.
+
+**Options.**
+
+1. Reword the title to fit both places. "Uses words common in scam posts" three times over is still poor.
+2. Send only the tricks (the hand-written clues), and leave the sentence out when there are none.
+
+**Chosen: 2.** A friend can act on "asks you to pay", not on "uses the word kindly". When only words raised the score, the heading now says so, which also helps a genuine applicant see that no trick was found.
+
+**Checked.** The test now has a word-only result, which is the case that broke.
+

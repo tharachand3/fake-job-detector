@@ -20,12 +20,21 @@ export const VERDICTS = {
   },
 }
 
-// What "Warn a friend" sends. It names the signs, never the message itself,
+// The heading above the signs. When only single words raised the score, no trick
+// was found, and the page must not claim one.
+export function signsHeading(level, signs) {
+  if (signs.some((sign) => sign.kind === 'clue')) return VERDICTS[level].signs
+  return 'No known trick, but these words raised the score'
+}
+
+// What "Warn a friend" sends. It names the tricks, never the message itself,
 // because the message can hold the friend's or your own private details.
 export function warningText(verdict, link) {
+  const tricks = [...verdict.reasons, ...verdict.also_spotted]
+    .filter((sign) => sign.kind === 'clue')
+    .map(({ title }) => title[0].toLowerCase() + title.slice(1))
+  const found = tricks.length ? ` It ${new Intl.ListFormat('en-IN').format(tricks)}.` : ''
   const { title } = VERDICTS[verdict.level]
-  const signs = verdict.level === 'low' ? [] : verdict.reasons.map((reason) => reason.title.toLowerCase())
-  const found = signs.length ? ` It ${new Intl.ListFormat('en-IN').format(signs)}.` : ''
   return `I checked a job offer with Offer check: ${title.toLowerCase()} (score ${verdict.score} of 100).${found} Check yours before you pay anything: ${link}`
 }
 
