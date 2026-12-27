@@ -407,6 +407,7 @@ q { overflow-wrap: anywhere; }
   .findings { grid-area: findings; margin-top: 5.75rem; }
   .next { display: flex; flex-wrap: wrap; }
   .next .cta { width: auto; white-space: nowrap; }
+  .next button { padding-inline: 1.05rem; } /* so that all three fit in one row at 1440 px */
 }
 
 @media (prefers-reduced-motion: reduce) {
