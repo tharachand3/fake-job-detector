@@ -15,6 +15,26 @@ Each entry has the same four parts:
 
 Eight separate checks (breakage, errors, logic, security, UI, accessibility, speed, tests) read the whole project. Every problem was then repeated by hand, and only the ones that really happened were fixed.
 
+**The list, worst first.** The number is the entry below.
+
+| | Problem | Who it hurt |
+|---|---|---|
+| 1 | A "no" about something else hid a demand for money | A student gets a green stamp on a fee scam |
+| 4 | Hindi, Telugu and mixed messages looked safe | The same |
+| 3 | A Gmail address was shown as good news | The same |
+| 9 | Translate could blank the page | Students who use Chrome in their own language |
+| 6 | An update could leave the installed app blank | Users of the installed app |
+| 2 | Dates and salary ranges were read as phone numbers | Genuine offers called a scam |
+| 8 | A screen reader went silent after Check | Blind students |
+| 10 | The button strip covered the message box | First visitors on small phones |
+| 7 | "You’re offline" came up when back online | Anyone on weak data |
+| 5 | "Warn a friend" sent broken English | The student's name is on it |
+| 13 | A shared message could reach the server log | The student's privacy |
+| 14 | Private details got past the mask | People named in added messages |
+| 12 | Each check wasted processor time | Everyone, a little |
+| 15, 16 | Tests and README did not match the project | Whoever has to trust or explain it |
+| 11 | Focus ring, locked rotation, button row | Keyboard, wheelchair and laptop users |
+
 ### 1. A "no" about something else hid a demand for money
 
 **What was wrong.** The app must not warn about "We never charge a registration fee", so it skipped a fee when it saw *no*, *not* or *never* up to 40 letters before it. But scams also say no: "**Do not** worry, the security deposit of Rs 2500 will be returned." The clue was skipped, the score fell from 68 to 11, and the page put a tick beside "Asks you to pay". The opposite also happened. "We don’t charge any registration fee" was flagged, because phones type a curly ’ and the rule knew only the straight one.
@@ -249,3 +269,13 @@ Two more mistakes were in the same clue. "We will **pay Rs 15,000** per month as
 - "Dear student, your interview is on Thursday at 10 am. Please bring your resume." scores 61. This needs more genuine messages and a new training, not a special rule.
 - The cross-validation tables in `reports/` were made before entries 1 and 2. The saved model gives the same test counts with the new rules, but training again would move those tables a little.
 
+### Left open on purpose
+
+These were found and not changed, because each is a choice for the owner or needs something that is not there yet.
+
+- **"Do not pay" comes after the message on a phone.** With a long message it is below the first screen. Moving it above the stamped sheet changes the design.
+- **The Back button leaves the site from a result**, and a reload loses the message. Fixing it means keeping the message in the browser's history, which has to fit the promise that nothing is saved.
+- **The first visit after a quiet spell takes about a minute.** The page and the checker share one free server that sleeps. Hosting the page separately would open it at once.
+- **Nothing runs the tests on a push.** GitHub Actions would.
+- **More genuine messages are needed**, above all short ones that begin with "Dear", and then a new training.
+- **Not tried on a real phone yet:** TalkBack, Translate and the installed app. They were checked in a browser on a computer.
