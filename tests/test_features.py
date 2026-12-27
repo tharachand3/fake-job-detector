@@ -1,3 +1,5 @@
+import time
+
 import pytest
 
 from detector.features import find_clues, normalise
@@ -79,3 +81,12 @@ def test_quote_keeps_the_whole_amount():
 
 def test_quote_keeps_the_whole_phrase():
     assert find_clues("pay a refundable registration fee")["asks_money"] == "refundable registration fee"
+
+
+@pytest.mark.parametrize("text", ["Salary Rs 500" + " " * 19_000 + "x", "Rs 1" + "\n" * 19_000, "rs " + "1" * 19_000])
+def test_a_strange_message_cannot_keep_the_server_busy(text):
+    # The worst of these once needed hours. The limit is loose, so a slow laptop passes too.
+    start = time.perf_counter()
+    find_clues(text)
+    normalise(text)
+    assert time.perf_counter() - start < 5

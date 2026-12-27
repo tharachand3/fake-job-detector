@@ -37,7 +37,10 @@ _CLUES = {
     "easy_money": (
         "Promises quick or easy money",
         r"\bearn\b[^.\n]{0,40}\b(?:daily|per day|a day|/day|weekly|per hour)\b"
-        r"|(?:rs\.?|inr|₹|\$)\s*[\d,]+\s*(?:-|to)?\s*[\d,]*\s*(?:daily|per day|a day|/day)"
+        # "++" and "*+" never give back what they took. With plain "+" and "*", the three
+        # gaps in a row can share out a long run of spaces in millions of ways, and one
+        # message could keep the server busy for hours.
+        r"|(?:rs\.?|inr|₹|\$)\s*+[\d,]++\s*+(?:-|to)?\s*+[\d,]*+\s*+(?:daily|per day|a day|/day)"
         r"|\b(?:easy|quick|guaranteed|extra)\s+(?:money|cash|income|earnings?)\b",
     ),
     "no_interview": (
