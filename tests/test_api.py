@@ -38,6 +38,17 @@ def test_clues_are_either_found_or_listed_as_not_found():
     assert "Hides where its link goes" in not_found
 
 
+def test_a_warning_sign_is_never_a_reason_to_trust_a_message():
+    # The model gives a Gmail address a small minus, so it once came up as good news.
+    body = check(
+        "Dear Candidate, you are shortlisted for the Infosys internship. Interview on Thursday at 4 pm. "
+        "Send your resume to hr.infosys2026@gmail.com"
+    ).json()
+    assert body["level"] == "low"
+    assert "Uses a free email address, not a company one" in {s["title"] for s in body["also_spotted"]}
+    assert all(r["kind"] == "word" for r in body["reasons"])
+
+
 def test_real_interview_mail_scores_below_scam():
     body = check(REAL).json()
     assert body["level"] == "low"

@@ -63,6 +63,8 @@ def explain(text: str, top: int = 3) -> dict:
         kind, _, feature = name.partition("__")
         words = feature.split()
         placeholder = next((_PLACEHOLDERS[w] for w in words if w in _PLACEHOLDERS), None)
+        if kind == "clues" and level == "low":
+            continue  # a warning sign is never a reason to trust a message; it is listed in also_spotted
         if kind == "clues":
             title, quote = CLUE_LABELS[feature], clues[feature]
         elif used & set(words):

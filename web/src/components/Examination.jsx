@@ -100,9 +100,11 @@ export default function Examination({ text, verdict, waking, onEdit, onRestart }
               <ul className="absent">
                 {verdict.not_found.map((title) => <li key={title}>{title}</li>)}
               </ul>
-              <p className="small">
-                Words that lowered the score: {list.format(verdict.reasons.map((r) => r.quote ?? r.title))}.
-              </p>
+              {verdict.reasons.length > 0 && (
+                <p className="small">
+                  Words that lowered the score: {list.format(verdict.reasons.map((r) => r.quote ?? r.title))}.
+                </p>
+              )}
             </>
           )}
           <div className="next">

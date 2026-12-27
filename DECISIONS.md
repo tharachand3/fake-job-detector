@@ -49,3 +49,17 @@ Two more mistakes were in the same clue. "We will **pay Rs 15,000** per month as
 
 **Checked.** 12 new cases in `tests/test_features.py` and `tests/test_add.py`.
 
+### 3. A Gmail address was shown as good news
+
+**What was wrong.** A message from "hr.infosys2026@gmail.com" got the green stamp, and under it the page said "Words that lowered the score: hr.infosys2026@gmail.com". The warning "Uses a free email address, not a company one" was nowhere. The reason is in the training data: the American dataset hides every email address, so the model saw only a handful of Gmail addresses and learnt a small minus for them (-1.26).
+
+**Options.**
+
+1. Drop the clue from the model. It needs new training, and the page would no longer point the address out.
+2. Force the weight to be zero or more. It also needs new training, and it means the model is no longer plain logistic regression.
+3. Leave the score alone and fix what the page says: on a green result, a warning sign is never listed as a reason to trust the message.
+
+**Chosen: 3.** The fault that could hurt a student was the wrong words on the page, and this fixes it in one line without touching the numbers. The minus itself is still there. The honest cure is more Indian messages with Gmail addresses, both real and fake.
+
+**Checked.** A new test in `tests/test_api.py` sends that message and looks for the warning.
+
