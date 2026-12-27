@@ -160,3 +160,11 @@ Two more mistakes were in the same clue. "We will **pay Rs 15,000** per month as
 
 **Checked.** Pictures at 360 x 640, before and after, with the server awake and asleep.
 
+### 11. Three small fixes to reach everyone
+
+| What was wrong | Fix | Why |
+|---|---|---|
+| The keyboard focus ring was violet on the dark "Already paid?" band: contrast 2.08 to 1, where 3 to 1 is the minimum. It hid the focus on "Call 1930". | A light ring in that band, 15.8 to 1. | These are the two links someone needs in an emergency. |
+| The installed app was locked upright. | Removed the `orientation` line from the manifest. | Nothing on the page needs it, and some people have their phone fixed sideways. |
+| On a laptop window about 1000 px wide, the three buttons under a result ran past the edge, and "Check another" broke into two lines. | The row wraps when it is short of space. | One line of CSS, and no new breakpoint. |
+

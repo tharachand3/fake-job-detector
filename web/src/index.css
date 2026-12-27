@@ -203,6 +203,7 @@ html:has(.server p, .error) { scroll-padding-bottom: 16rem; }
   background: var(--ink);
   color: var(--paper);
 }
+.paid :focus-visible { outline-color: var(--paper); } /* violet on this dark band is only 2:1 */
 .paid h2 { font-size: clamp(2.75rem, 12vw, 5.5rem); max-width: 10ch; }
 .call {
   display: grid;
@@ -404,7 +405,8 @@ q { overflow-wrap: anywhere; }
   .letter { grid-area: letter; }
   .waiting { grid-area: waiting; }
   .findings { grid-area: findings; margin-top: 5.75rem; }
-  .next { grid-template-columns: auto auto auto; justify-content: start; }
+  .next { display: flex; flex-wrap: wrap; }
+  .next .cta { width: auto; white-space: nowrap; }
 }
 
 @media (prefers-reduced-motion: reduce) {
