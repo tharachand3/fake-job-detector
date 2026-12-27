@@ -16,6 +16,8 @@ from detector.features import find_clues
         ("Join t.me/rahul_jobs or @rahul_hr", "Join t.me/name or @name"),
         ("Aadhaar 1234 5678 9012", "Aadhaar 9000000000"),
         ("Pay Rs 1,499 within 24 hours", "Pay Rs 1,499 within 24 hours"),
+        ("Interview on 05-01-2027 10:30 am", "Interview on 05-01-2027 10:30 am"),
+        ("Stipend Rs 15000 - 20000 per month", "Stipend Rs 15000 - 20000 per month"),
     ],
 )
 def test_private_details_are_masked(before, after):

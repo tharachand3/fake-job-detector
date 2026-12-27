@@ -63,6 +63,16 @@ def test_kaggle_placeholders_and_real_contacts_normalise_alike():
     assert normalise("see #URL_0a1b#").split() == normalise("see https://x.io/a").split()
 
 
+@pytest.mark.parametrize("number", ["98765 43210", "98765-43210", "+91 98765 43210", "040-23456789", "1800 425 0000"])
+def test_phone_numbers_become_one_word(number):
+    assert "phonenumber" in normalise(f"Call {number} today")
+
+
+@pytest.mark.parametrize("number", ["05-01-2027", "05-01-2027 10:30", "2027-01-05", "15000 - 20000", "15000-20000"])
+def test_dates_and_salary_ranges_are_not_phone_numbers(number):
+    assert "phonenumber" not in normalise(f"Interview or salary: {number}")
+
+
 def test_quote_keeps_the_whole_amount():
     assert find_clues("Pay Rs 1,499 today")["asks_money"] == "Pay Rs 1,499"
 

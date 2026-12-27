@@ -117,12 +117,19 @@ def _clue_names_out(_transformer, _input_names):
     return np.array(CLUE_NAMES, dtype=object)
 
 
+# Ten digits or more, with spaces or dashes allowed between them. A date with a time
+# (05-01-2027 10:30) and a salary range (15000 - 20000) also have that many, so they
+# are left out. Indian mobile numbers start with 6 to 9, so 98765-43210 still counts.
+_NOT_PHONE = r"(?:\d{1,2}-\d{1,2}-\d{4}|\d{4}-\d{1,2}-\d{1,2}|[1-5]\d{4}\s*-\s*\d{5})\b"
+PHONE = rf"(?<![\d-])(?!{_NOT_PHONE})\+?\d(?:[\s-]*\d){{9,}}"
+
+
 def normalise(text: str) -> str:
     """Kaggle hides contacts as #EMAIL_ab12#; real messages contain real ones. Make them match."""
     text = html.unescape(text)
     text = re.sub(r"#EMAIL_\w+#|[\w.+-]+@[\w-]+\.[\w.-]+", " emailaddress ", text)
     text = re.sub(r"#URL_\w+#|https?://\S+|www\.\S+", " weblink ", text)
-    text = re.sub(r"#PHONE_\w+#|\+?\d[\d\s-]{8,}\d", " phonenumber ", text)
+    text = re.sub(rf"#PHONE_\w+#|{PHONE}", " phonenumber ", text)
     return text.lower()
 
 

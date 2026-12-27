@@ -10,6 +10,7 @@ import re
 from pathlib import Path
 
 from detector.data import MY_CSV, load_messages
+from detector.features import PHONE
 
 # The masks keep what the model needs, such as "this was a gmail.com address".
 _MASKS = [
@@ -17,7 +18,7 @@ _MASKS = [
     (r"\b[\w.-]+@[a-z]{3,}\b(?!\.\w)", "name@upi"),
     (r"\b(t\.me|telegram\.me)/\w+", r"\1/name"),
     (r"(?<![\w.])@\w+", "@name"),
-    (r"\+?\d[\d\s-]{8,}\d", "9000000000"),
+    (PHONE, "9000000000"),
 ]
 
 

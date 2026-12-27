@@ -33,3 +33,19 @@ Two more mistakes were in the same clue. "We will **pay Rs 15,000** per month as
 
 **Checked.** 14 new sentences in `tests/test_features.py`, both kinds: must match and must not match.
 
+### 2. Dates and salary ranges were read as phone numbers
+
+**What was wrong.** "Your interview is scheduled on 05-01-2027" scored 81 ("This looks like a scam") and gave the reason "Includes a phone number". With slashes, 05/01/2027, the same mail scored 69. The pattern took any run of ten or more digits, spaces and dashes, and 05-01-2027 is ten characters long. "Rs 15000-20000" had the same fate, and `python -m detector.add` replaced both with 9000000000 before saving.
+
+**Options.**
+
+1. Count digits, not characters. This fixes a plain date (8 digits), but not a date with a time or a range such as 15000-20000 (10 digits).
+2. Add a phone number library. Exact, but it is a new package for one line of work.
+3. Count digits, and leave out what starts like a date or like a salary range.
+
+**Chosen: 3.** Indian mobile numbers start with 6, 7, 8 or 9, so 98765-43210 is still a number and 15000-20000 is not. Both files now use the same pattern, `PHONE` in `detector/features.py`, so they cannot drift apart. A range such as 60000-80000 is still read as a number. That one cannot be told apart by its digits alone.
+
+**Did the model need training again?** No. On the 3,576 test postings the saved model gives the same counts before and after: 147 caught with 79 false alarms at "be careful", and 101 with 10 at "looks like a scam".
+
+**Checked.** 12 new cases in `tests/test_features.py` and `tests/test_add.py`.
+
