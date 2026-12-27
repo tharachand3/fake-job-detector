@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { highlight } from '../highlight.js'
-import { VERDICTS, warningText } from '../verdicts.js'
+import { VERDICTS, hasUnreadWords, warningText } from '../verdicts.js'
 import Stamp, { InkFilter } from './Stamp.jsx'
 
 const SLOW_MS = 4000
@@ -94,7 +94,13 @@ export default function Examination({ text, verdict, waking, onEdit, onRestart }
               </ol>
             </>
           )}
-          {isLow && (
+          {isLow && hasUnreadWords(text) && (
+            <>
+              <h2>Not fully checked</h2>
+              <p>Part of this message is not in plain English letters, so the checker could not read it. It may still ask you to pay.</p>
+            </>
+          )}
+          {isLow && !hasUnreadWords(text) && (
             <>
               <h2>None of these showed up</h2>
               <ul className="absent">

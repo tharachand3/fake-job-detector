@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { VERDICTS, warningText } from './verdicts.js'
+import { VERDICTS, hasUnreadWords, warningText } from './verdicts.js'
 
 const scam = {
   level: 'danger',
@@ -24,4 +24,11 @@ test('a warning names the signs and the score, and links the checker', () => {
 test('a clean result lists no warning signs', () => {
   const text = warningText({ level: 'low', score: 8, reasons: [{ title: 'Mentions an interview' }] }, 'x')
   assert.doesNotMatch(text, /interview/)
+})
+
+test('spots words the model cannot read, but not a stray symbol', () => {
+  assert.equal(hasUnreadWords('Interview Thursday को है। ₹1500 शुल्क जमा करें'), true)
+  assert.equal(hasUnreadWords('మీరు ఎంపికయ్యారు, pay today'), true)
+  assert.equal(hasUnreadWords('𝗣𝗮𝘆 the fee'), true)
+  assert.equal(hasUnreadWords('Pay ₹1,500 – don’t wait 🎉 café'), false)
 })

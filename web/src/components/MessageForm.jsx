@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { MAX_LENGTH } from '../checkMessage.js'
 import { OFFLINE_PROBLEM } from '../serverNotice.js'
 import ServerNotice from './ServerNotice.jsx'
 
@@ -62,7 +63,7 @@ export default function MessageForm({ text, onText, onCheck, problem, takeFocus,
         <span>Before you pay,</span> <span>paste it here.</span>
       </h1>
       <p className="lede">
-        Fake internships and jobs follow the same few tricks. Paste the mail or WhatsApp message and see which ones it uses.
+        Fake internships and jobs follow the same few tricks. Paste the mail or WhatsApp message and see which ones it uses. It reads English only.
       </p>
 
       <div className="sheet">
@@ -71,7 +72,7 @@ export default function MessageForm({ text, onText, onCheck, problem, takeFocus,
           id="message"
           ref={box}
           value={text}
-          maxLength={20000}
+          maxLength={MAX_LENGTH}
           onChange={(e) => change(e.target.value)}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? 'error privacy' : 'privacy'}

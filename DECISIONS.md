@@ -63,3 +63,19 @@ Two more mistakes were in the same clue. "We will **pay Rs 15,000** per month as
 
 **Checked.** A new test in `tests/test_api.py` sends that message and looks for the warning.
 
+### 4. Messages in Hindi, Telugu or mixed language looked safe
+
+**What was wrong.** "Interview Thursday को 4 pm है। ₹1500 रजिस्ट्रेशन शुल्क आज ही जमा करें।" asks for ₹1500. The model knows only English words, so it saw "interview" and "Thursday", scored it 3 and showed a tick beside "Asks you to pay". Nothing on the page said that it reads English only. A message fully in Hindi got "Paste the whole message", though the student had done that. So did a message over 20,000 characters, which needed the opposite advice.
+
+**Options.**
+
+1. Teach the model Hindi and Telugu. The right answer in the long run, but it needs hundreds of labelled messages in each language.
+2. Send the message to a translation service first. It is a new feature, it costs money, and a private message would leave the app.
+3. Say plainly what the checker could not read.
+
+**Chosen: 3.** A tool that says "I could not read this" is safer than one that guesses. The page now says that it reads English only. When a green result has words in another script, it shows "Not fully checked" in place of the ticks. Too long and not English have their own messages.
+
+**Still open.** Hinglish in English letters ("1500 rupaye jama karein") cannot be spotted by its letters, so only the line on the first page covers it.
+
+**Checked.** New tests in `web/src/verdicts.test.js` and `web/src/checkMessage.test.js`.
+

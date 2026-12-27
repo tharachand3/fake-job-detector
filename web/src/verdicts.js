@@ -28,3 +28,10 @@ export function warningText(verdict, link) {
   const found = signs.length ? ` It ${new Intl.ListFormat('en-IN').format(signs)}.` : ''
   return `I checked a job offer with Offer check: ${title.toLowerCase()} (score ${verdict.score} of 100).${found} Check yours before you pay anything: ${link}`
 }
+
+// True when a message has words the model cannot read, such as Hindi or Telugu,
+// or the styled letters (𝗣𝗮𝘆) that some scams use. One odd symbol does not count.
+export function hasUnreadWords(text) {
+  const letters = text.match(/(?!\p{Script=Latin})\p{L}/gu)
+  return (letters?.length ?? 0) >= 3
+}
