@@ -133,3 +133,16 @@ Two more mistakes were in the same clue. "We will **pay Rs 15,000** per month as
 
 **Checked.** In a real browser, reading which element has focus at each step. Not yet tried with TalkBack on a phone.
 
+### 9. Chrome's Translate could blank the whole page
+
+**What was wrong.** Many students keep Chrome in Hindi or Telugu. Translate swaps the words on the page for its own, without telling React. When the verdict came, React tried to remove a piece of text that was no longer there, stopped with an error, and the page went white. The verdict was lost.
+
+**Options.**
+
+1. Catch the error and show "something went wrong". The page survives, but the verdict is still lost.
+2. Tell Translate to leave the pasted message alone.
+
+**Chosen: 2.** The coloured marks only fit the original words, so translating that part was never useful. Headings and advice can still be translated. The number after each mark is now also read as "sign 1". Before, "Rs 1,500" with mark 1 was read and copied as "1,5001".
+
+**Checked.** In a real browser, swapping the words the way Translate does. The old page went blank with a `removeChild` error, and the new one shows the verdict. Not yet tried with Translate itself on a phone.
+

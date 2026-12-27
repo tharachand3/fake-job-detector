@@ -68,12 +68,14 @@ export default function Examination({ text, verdict, waking, onEdit, onRestart }
 
       <div className={verdict ? 'sheet letter' : 'sheet letter scanning'}>
         {verdict && <Stamp level={verdict.level} label={words.stamp} score={verdict.score} />}
-        <p>
+        {/* Chrome's Translate swaps the words behind React's back, which can crash the page.
+            The marks only fit the original words anyway. */}
+        <p translate="no">
           {highlight(text, signs.map((sign) => sign.quote)).map((piece, i) =>
             piece.number ? (
               <mark key={i} style={{ '--order': piece.number }} {...point(piece.number)}>
                 {piece.text}
-                <sup aria-label={`sign ${piece.number}`}>{piece.number}</sup>
+                <sup><span className="visually-hidden"> (sign </span>{piece.number}<span className="visually-hidden">) </span></sup>
               </mark>
             ) : (
               piece.text
