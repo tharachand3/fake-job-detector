@@ -25,8 +25,36 @@ app.add_middleware(
 )
 
 
+MAX_LENGTH = 20_000  # letters in one message, the same limit as in web/src/checkMessage.js
+MAX_BODY = MAX_LENGTH * 12 + 1_000  # one letter takes at most 12 bytes in JSON, as in "\\ud83d\\ude00"
+
+
+class LimitBody:
+    """Stop reading a request once it is too big. The limit on `text` is only checked
+    after the whole request is in memory, and the free server has little of that."""
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        size = 0
+
+        async def counted():
+            nonlocal size
+            message = await receive()
+            size += len(message.get("body", b""))
+            if size > MAX_BODY:
+                raise HTTPException(413, "The message is too long.")
+            return message
+
+        await self.app(scope, counted if scope["type"] == "http" else receive, send)
+
+
+app.add_middleware(LimitBody)
+
+
 class Message(BaseModel):
-    text: str = Field(min_length=20, max_length=20_000)
+    text: str = Field(min_length=20, max_length=MAX_LENGTH)
 
 
 class Sign(BaseModel):

@@ -19,6 +19,8 @@ Eight separate checks (breakage, errors, logic, security, UI, accessibility, spe
 
 | | Problem | Who it hurt |
 |---|---|---|
+| 17 | One short message could freeze the whole site | Every visitor |
+| 18 | A huge request could fill the server's memory | Every visitor |
 | 1 | A "no" about something else hid a demand for money | A student gets a green stamp on a fee scam |
 | 4 | Hindi, Telugu and mixed messages looked safe | The same |
 | 3 | A Gmail address was shown as good news | The same |
@@ -268,6 +270,35 @@ Two more mistakes were in the same clue. "We will **pay Rs 15,000** per month as
 
 - "Dear student, your interview is on Thursday at 10 am. Please bring your resume." scores 61. This needs more genuine messages and a new training, not a special rule.
 - The cross-validation tables in `reports/` were made before entries 1 and 2. The saved model gives the same test counts with the new rules, but training again would move those tables a little.
+
+### 17. One short message could freeze the whole site
+
+**What was wrong.** The clue "Promises quick or easy money" looks for things like "Rs 500 - 1,000 daily". Its pattern had three places in a row where spaces were allowed. When a message had an amount, then a long gap, and no "daily" after it, the computer tried every way of sharing the gap between the three places. Twice the gap meant eight times the work: 200 spaces took 0.02 seconds, 1,200 took 4.8, and the allowed 20,000 letters would have taken hours. Python cannot do anything else during a pattern search, so every other visitor waited too. Anyone could have done it on purpose, without a login. This is called ReDoS, a denial of service through a regular expression.
+
+**Options.**
+
+1. Shorten long gaps before checking. Easy, but the quotes shown to the student must match the original message letter for letter.
+2. Run each check with a time limit in a separate process. Safe against every slow pattern, but heavy on a small server.
+3. Tell the pattern never to give back what it took (`++` and `*+`, new in Python 3.11).
+
+**Chosen: 3.** It removes the cause, and it finds exactly the same things: no difference on all 18,079 messages in the data and on 120,000 random ones, so the model needs no new training. 20,000 letters now take under 0.03 seconds. A weaker form of the same fault was in the two email patterns, where a long word with no @ was tried again from each of its letters. Those now start only at the beginning of a word.
+
+**Checked.** `tests/test_features.py` sends five strange messages with a time limit. A search over 456 hostile messages found nothing slower than 0.03 seconds.
+
+### 18. A huge request could fill the server's memory
+
+**What was wrong.** A message may have 20,000 letters, but that rule was only checked after the whole request had been read into memory. A request of 15 MB took the server from 180 MB to 585 MB, and the free server has 512 MB. It would have been stopped and started again, as often as someone liked.
+
+**Options.**
+
+1. Trust the `Content-Length` header. Simple, but a sender can leave it out, and then either everything or nothing is refused.
+2. Count while reading, and stop at the limit.
+
+**Chosen: 2.** The limit is 241,000 bytes, the most that 20,000 letters can need, so no real message is refused. The memory stays at 182 MB with a request of any size.
+
+**Checked.** Two tests in `tests/test_api.py`: the longest allowed message passes, and a huge one sent in small pieces gets the answer 413.
+
+**Why these two entries came last.** The code is public and the old version was live. Writing "this message freezes the site" in public before the fix is live helps an attacker more than anyone else. So the fix goes live first and the explanation is published with it. This is called responsible disclosure.
 
 ### Left open on purpose
 

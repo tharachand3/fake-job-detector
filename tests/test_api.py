@@ -1,3 +1,5 @@
+import json
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -58,3 +60,18 @@ def test_real_interview_mail_scores_below_scam():
 @pytest.mark.parametrize("text", ["", "too short", "x" * 20_001, "1234567890 1234567890 !!!! ????"])
 def test_unusable_text_is_rejected(text):
     assert check(text).status_code == 422
+
+
+def test_the_longest_message_is_accepted_however_it_is_written():
+    text = "Interview on Monday at our office. " + "😀" * 19_900
+    assert client.post("/api/check", content=json.dumps({"text": text}), headers={"Content-Type": "application/json"}).status_code == 200
+
+
+def test_a_huge_request_is_refused_before_it_fills_the_memory():
+    def pieces():  # sent bit by bit, so the server cannot see the size beforehand
+        yield b'{"text": "'
+        for _ in range(300):
+            yield b"a" * 10_000
+
+    response = client.post("/api/check", content=pieces(), headers={"Content-Type": "application/json"})
+    assert response.status_code == 413
