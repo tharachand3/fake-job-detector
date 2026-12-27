@@ -92,3 +92,18 @@ Two more mistakes were in the same clue. "We will **pay Rs 15,000** per month as
 
 **Checked.** The test now has a word-only result, which is the case that broke.
 
+### 6. After an update, the installed app could open to a blank page
+
+**What was wrong.** The app keeps its files on the phone in a set, one set for each version. On every opening, the old version also fetched the newest page and put it into its **own old set**. The new page asks for new script files, and those arrive only when the new version finishes installing. If the network dropped in between, the next opening had a new page with no script: a white screen. The same code answered every address with the app, so `/docs` (the API documentation) never opened again after one visit.
+
+**Options.**
+
+1. Ask the network first and use the saved copy only when offline. Always fresh, but then the app waits a minute whenever the free server is asleep.
+2. Keep "saved copy first", and stop changing a set after it is made. The page and its scripts then always come from the same version.
+
+**Chosen: 2.** It is less code than before. A new version still arrives by itself, because the browser compares `sw.js` on every visit and installs the whole new set or nothing. The version number now also changes when only `index.html` changes. And only `/` is answered from the phone.
+
+**The price.** The first opening after a release still shows the old version, and the next one shows the new. That was so before too.
+
+**Checked.** `web/src/serviceWorker.test.js` runs the real file with a pretend phone. The "new release" test fails on the old code.
+

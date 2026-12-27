@@ -29,21 +29,12 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET' || url.origin !== location.origin || url.pathname.startsWith('/api/')) return
 
   // Opening the app, also with a shared message in the address: show the saved
-  // page at once, and fetch a fresh copy for next time.
+  // page at once. A new page is never saved here on its own. It asks for new
+  // scripts, so it may only arrive together with them, in the install step above.
   if (request.mode === 'navigate') {
+    if (url.pathname !== '/') return // other pages, such as /docs, come from the server
     event.respondWith(
-      caches.open(CACHE).then(async (cache) => {
-        const saved = await cache.match('/')
-        const fresh = fetch('/').then((response) => {
-          if (response.ok) cache.put('/', response.clone())
-          return response
-        })
-        if (saved) {
-          event.waitUntil(fresh.catch(() => {}))
-          return saved
-        }
-        return fresh
-      }),
+      caches.open(CACHE).then((cache) => cache.match('/')).then((saved) => saved ?? fetch('/')),
     )
     return
   }

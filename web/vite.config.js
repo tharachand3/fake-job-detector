@@ -17,6 +17,7 @@ function serviceWorker() {
       const template = readFileSync(new URL('./sw/sw.js', import.meta.url), 'utf8')
       // A new version whenever any saved file changes, so phones fetch it again.
       const hash = createHash('sha256').update(template)
+      hash.update(readFileSync(new URL('./index.html', import.meta.url)))
       for (const name of files) hash.update(bundle[name].code ?? bundle[name].source)
       for (const name of publicFiles) hash.update(readFileSync(new URL(`./public/${name}`, import.meta.url)))
       const version = hash.digest('hex').slice(0, 12)
@@ -33,7 +34,7 @@ export default defineConfig({
   server: {
     // Pass API calls on to FastAPI, so the browser sees one address.
     proxy: { '/api': 'http://127.0.0.1:8000' },
-    // The page reads its accuracy numbers from ../reports/results.json.
+    // The page reads its accuracy numbers from ../reports/rounds.json.
     fs: { allow: ['..'] },
   },
 })
