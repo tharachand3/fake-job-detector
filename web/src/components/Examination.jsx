@@ -14,8 +14,10 @@ export default function Examination({ text, verdict, waking, onEdit, onRestart }
   const [shared, setShared] = useState('')
   const heading = useRef(null)
 
+  // The button that was pressed is gone, so move focus to the heading, once for
+  // "Reading the message" and again for the verdict. A screen reader reads both out.
   useEffect(() => {
-    if (verdict) heading.current.focus({ preventScroll: true })
+    heading.current.focus({ preventScroll: true })
   }, [verdict])
 
   useEffect(() => {
@@ -49,12 +51,20 @@ export default function Examination({ text, verdict, waking, onEdit, onRestart }
   }
 
   return (
-    <section className="exam" data-level={verdict?.level} aria-labelledby="verdict" aria-busy={!verdict}>
+    <section className="exam" data-level={verdict?.level} aria-labelledby="verdict">
       <InkFilter />
-      <h1 id="verdict" ref={heading} tabIndex={-1}>
+      {/* The key makes the verdict a new heading, because focusing the same one twice says nothing. */}
+      <h1 key={verdict ? 'verdict' : 'reading'} id="verdict" ref={heading} tabIndex={-1} aria-describedby={verdict ? undefined : 'waiting'}>
         {verdict ? words.title : 'Reading the message'}
       </h1>
       {verdict && <p className="visually-hidden">Scam score <strong>{verdict.score}</strong> of 100</p>}
+
+      {!verdict && (
+        <div id="waiting" className="waiting" role="status">
+          {waking && <p>Waking the free server up first. After a quiet spell this takes about a minute.</p>}
+          {slow && !waking && <p>This is taking longer than usual. The server may be waking up, which can take a minute.</p>}
+        </div>
+      )}
 
       <div className={verdict ? 'sheet letter' : 'sheet letter scanning'}>
         {verdict && <Stamp level={verdict.level} label={words.stamp} score={verdict.score} />}
@@ -71,13 +81,6 @@ export default function Examination({ text, verdict, waking, onEdit, onRestart }
           )}
         </p>
       </div>
-
-      {!verdict && (
-        <div className="waiting" role="status">
-          {waking && <p>Waking the free server up first. After a quiet spell this takes about a minute.</p>}
-          {slow && !waking && <p>This is taking longer than usual. The server may be waking up, which can take a minute.</p>}
-        </div>
-      )}
 
       {verdict && (
         <div className="findings">
@@ -118,7 +121,7 @@ export default function Examination({ text, verdict, waking, onEdit, onRestart }
             {!isLow && <button type="button" className="ghost" onClick={warn}>Warn a friend</button>}
             <button type="button" className="ghost" onClick={onEdit}>Edit this message</button>
           </div>
-          {shared && <p className="small" role="status">{shared}</p>}
+          <div role="status">{shared && <p className="small">{shared}</p>}</div>
           <p className="caveat small">The score is not a probability. A program made it, and it can be wrong.</p>
         </div>
       )}

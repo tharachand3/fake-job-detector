@@ -24,6 +24,7 @@ const canPaste = () => typeof navigator !== 'undefined' && Boolean(navigator.cli
 export default function MessageForm({ text, onText, onCheck, problem, takeFocus, server }) {
   const [hint, setHint] = useState('')
   const box = useRef(null)
+  const go = useRef(null)
   // "You're offline" is only true while it lasts, so it goes away by itself.
   const error = hint || (problem === OFFLINE_PROBLEM && server.state !== 'offline' ? '' : problem)
 
@@ -35,6 +36,12 @@ export default function MessageForm({ text, onText, onCheck, problem, takeFocus,
   function change(value) {
     setHint('')
     onText(value)
+  }
+
+  // The example buttons disappear once there is text, so focus moves on to Check.
+  function tryExample(value) {
+    change(value)
+    go.current.focus({ preventScroll: true })
   }
 
   async function paste() {
@@ -82,7 +89,7 @@ export default function MessageForm({ text, onText, onCheck, problem, takeFocus,
           {canPaste() && <button type="button" className="chip strong" onClick={paste}>Paste</button>}
           {text && <button type="button" className="chip" onClick={() => { change(''); box.current.focus() }}>Clear</button>}
           {!text && EXAMPLES.map((example) => (
-            <button type="button" className="chip" key={example.name} onClick={() => change(example.text)}>{example.name}</button>
+            <button type="button" className="chip" key={example.name} onClick={() => tryExample(example.text)}>{example.name}</button>
           ))}
         </div>
       </div>
@@ -92,7 +99,7 @@ export default function MessageForm({ text, onText, onCheck, problem, takeFocus,
         {error && <p id="error" className="error" role="alert">{error}</p>}
         {/* The error already says "offline", so the notice does not repeat it. */}
         <ServerNotice state={error === OFFLINE_PROBLEM ? 'ready' : server.state} since={server.since} />
-        <button type="submit" className="cta">Check this message</button>
+        <button type="submit" className="cta" ref={go}>Check this message</button>
         <p id="privacy">Checked, then forgotten. Nothing is saved.</p>
       </div>
     </form>

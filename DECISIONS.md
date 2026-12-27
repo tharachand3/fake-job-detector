@@ -120,3 +120,16 @@ Two more mistakes were in the same clue. "We will **pay Rs 15,000** per month as
 
 **Checked.** In a real browser: offline, press Check, back online. And with a fast clock: server down for four minutes, then back.
 
+### 8. A screen reader went silent after pressing Check
+
+**What was wrong.** Pressing Check removes the form, and the pressed button with it. Focus then had nowhere to go, so a blind student heard nothing: for a second when the server is awake, and for up to a minute and a half when it is asleep. The line that explains the wait was also below the whole message, so with a long message nobody saw it.
+
+**Options.**
+
+1. Add a hidden live region that announces each step. It works, but the same words would then live in two places.
+2. Move focus to the heading, which already says the right thing: "Reading the message", then the verdict.
+
+**Chosen: 2.** One detail matters: focusing the same element twice says nothing. So the verdict is a new heading (React's `key`), not the old one with new words. The line about waiting now sits right under the heading. The example buttons also vanish when pressed, so they hand focus to the Check button.
+
+**Checked.** In a real browser, reading which element has focus at each step. Not yet tried with TalkBack on a phone.
+

@@ -229,7 +229,7 @@ textarea::placeholder { color: var(--ink-soft); opacity: 0.85; }
 .exam[data-level='danger'] { --verdict: var(--red); }
 .exam[data-level='low'] { --verdict: var(--teal); }
 .exam h1 { font-size: clamp(3rem, 14vw, 6.75rem); color: var(--verdict); outline: none; }
-.exam[aria-busy='true'] h1 { color: var(--ink); }
+.exam:not([data-level]) h1 { color: var(--ink); }
 .score-line { margin-top: 0.75rem; font-size: 1.125rem; color: var(--ink-soft); }
 .score-line strong { font-weight: 800; color: var(--verdict); }
 
