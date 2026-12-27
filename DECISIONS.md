@@ -201,3 +201,16 @@ Two more mistakes were in the same clue. "We will **pay Rs 15,000** per month as
 
 **Checked.** With the setting, opening `/?text=...` on a local server leaves no line in the log.
 
+### 14. Private details got past the mask when adding a message
+
+**What was wrong.** `python -m detector.add` saves messages in `data/my_messages.csv`, and that file is public on GitHub. It hides phone numbers and emails, but it let through UPI IDs in capitals (RAHUL@YBL), PAN numbers, WhatsApp and Telegram invite links, and Instagram and LinkedIn profiles. The file is still empty, so nothing has leaked. It also saved a message twice if only the spaces were different, and it could join two messages into one if the file had no last line break.
+
+**Options.**
+
+1. Keep the file out of Git. Safe, but then the messages do not travel with the project, and training on another laptop gives a different model.
+2. Mask more, and say clearly what a program cannot mask.
+
+**Chosen: 2.** The new masks cover what has a fixed shape. Names and account numbers have none, so the program now shows a warning before it saves.
+
+**Checked.** 5 new tests in `tests/test_add.py`.
+
