@@ -107,3 +107,16 @@ Two more mistakes were in the same clue. "We will **pay Rs 15,000** per month as
 
 **Checked.** `web/src/serviceWorker.test.js` runs the real file with a pretend phone. The "new release" test fails on the old code.
 
+### 7. "You’re offline" came up just when the phone was back online
+
+**What was wrong.** Press Check while offline, and nothing seemed to happen, because the error was hidden behind the notice that said the same. Then the connection came back, the notice went away, and the hidden red error appeared: "You’re offline." In the same way, "The checker isn’t answering" stayed for good after three bad minutes, because the page stopped asking the server.
+
+**Options.**
+
+1. Clear the error with a timer. It hides the symptom and can be early or late.
+2. Show the message only while its cause is true, and keep asking the server.
+
+**Chosen: 2.** The condition was the wrong way round, so the fix is one sign (`===` to `!==`), and the notice steps aside while the error is on screen. When the server looks down, the page now asks again every 30 seconds instead of never.
+
+**Checked.** In a real browser: offline, press Check, back online. And with a fast clock: server down for four minutes, then back.
+

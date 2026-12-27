@@ -4,6 +4,7 @@ import { API } from './checkMessage.js'
 const QUIET_MS = 1500 // an awake server answers well within this
 const GIVE_UP_MS = 90_000 // a sleeping free server takes up to a minute to start
 const RETRY_MS = 5000
+const SLOW_RETRY_MS = 30_000 // once it looks down, ask less often
 const DOWN_AFTER_MS = 3 * 60_000
 const SLEEPS_AFTER_MS = 10 * 60_000 // the free plan sleeps after 15 idle minutes
 
@@ -13,7 +14,9 @@ const SLEEPS_AFTER_MS = 10 * 60_000 // the free plan sleeps after 15 idle minute
 // Returns { state, since }: state is checking, waking, ready, offline or down,
 // and since is when that state began.
 export function useServer() {
-  const [status, setStatus] = useState(() => ({ state: navigator.onLine ? 'checking' : 'offline', since: Date.now() }))
+  // Always starts as "checking", even offline: a screen reader only reads out a
+  // notice that appears after the page is drawn, and ping() sets offline at once.
+  const [status, setStatus] = useState(() => ({ state: 'checking', since: Date.now() }))
 
   useEffect(() => {
     let stopped = false
@@ -24,7 +27,8 @@ export function useServer() {
     async function ping(startedAt = Date.now()) {
       clearTimeout(retry)
       if (!navigator.onLine) return set('offline')
-      const slow = setTimeout(() => set('waking'), QUIET_MS)
+      const looksDown = () => Date.now() - startedAt > DOWN_AFTER_MS
+      const slow = setTimeout(() => { if (!looksDown()) set('waking') }, QUIET_MS)
       try {
         const response = await fetch(`${API}/api/health`, { cache: 'no-store', signal: AbortSignal.timeout(GIVE_UP_MS) })
         if (!response.ok) throw new Error(response.status)
@@ -32,9 +36,10 @@ export function useServer() {
         if (!stopped) set('ready')
       } catch {
         if (stopped) return
-        if (!navigator.onLine) set('offline')
-        else if (Date.now() - startedAt > DOWN_AFTER_MS) set('down')
-        else retry = setTimeout(() => ping(startedAt), RETRY_MS)
+        if (!navigator.onLine) return set('offline')
+        if (looksDown()) set('down')
+        // Keep asking, also when it looks down, so the notice goes away once it is back.
+        retry = setTimeout(() => ping(startedAt), looksDown() ? SLOW_RETRY_MS : RETRY_MS)
       } finally {
         clearTimeout(slow)
       }
