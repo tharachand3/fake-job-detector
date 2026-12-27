@@ -25,7 +25,7 @@ Eight separate checks (breakage, errors, logic, security, UI, accessibility, spe
 | 4 | Hindi, Telugu and mixed messages looked safe | The same |
 | 3 | A Gmail address was shown as good news | The same |
 | 9 | Translate could blank the page | Students who use Chrome in their own language |
-| 6 | An update could leave the installed app blank | Users of the installed app |
+| 6, 19 | An update could leave the installed app blank | Users of the installed app |
 | 2 | Dates and salary ranges were read as phone numbers | Genuine offers called a scam |
 | 8 | A screen reader went silent after Check | Blind students |
 | 10 | The button strip covered the message box | First visitors on small phones |
@@ -128,6 +128,8 @@ Two more mistakes were in the same clue. "We will **pay Rs 15,000** per month as
 **The price.** The first opening after a release still shows the old version, and the next one shows the new. That was so before too.
 
 **Checked.** `web/src/serviceWorker.test.js` runs the real file with a pretend phone. The "new release" test fails on the old code.
+
+**Correction, the same day.** This fix was not enough. The check on the live app after the release found one more cause, see entry 19.
 
 ### 7. "You’re offline" came up just when the phone was back online
 
@@ -299,6 +301,25 @@ Two more mistakes were in the same clue. "We will **pay Rs 15,000** per month as
 **Checked.** Two tests in `tests/test_api.py`: the longest allowed message passes, and a huge one sent in small pieces gets the answer 413.
 
 **Why these two entries came last.** The code is public and the old version was live. Writing "this message freezes the site" in public before the fix is live helps an attacker more than anyone else. So the fix goes live first and the explanation is published with it. This is called responsible disclosure.
+
+### 19. The saved scripts were on the phone, but the browser never found them
+
+**How it was found.** After the release, the live app was opened in a browser that had the old version. The first visit was blank for 12 seconds. The second was fine. All tests had passed.
+
+**What was wrong.** The page asks for its script with a header called `Origin`. The server answers with `Vary: Origin`, which means "my answer can be different for another Origin". So the browser refused the saved copy, because it had been saved without that header, and asked the server instead. Nobody noticed, because the browser's ordinary cache usually had the script as well. When that cache is empty, or on a reload just after a release, the old script is nowhere, and the page stays white.
+
+There was a second way to a white page. For some seconds during a release, the old server still answers. A phone could then save the old page with the new scripts, and keep that mix until the next release.
+
+**Options.**
+
+1. Remove the `Vary` header on the server. It is correct when the page is hosted on another address, so removing it could break that.
+2. Tell the search to ignore it (`ignoreVary`). Safe here, because built files have a hash in their name: the same name always means the same content.
+
+**Chosen: 2**, for the first cause. For the second, the app now checks that the saved page asks only for files it has saved. If not, it saves nothing and tries again on the next visit.
+
+**Why the tests missed it.** The pretend phone in the test was simpler than a real one: it knew nothing about `Vary`. A test can only find what its stand-in can do wrong. The pretend phone now behaves like a browser here, and two tests fail on the earlier code.
+
+**Checked.** In a real browser: a release with the tab open, a release where half the answers come from the old server, and offline with an emptied cache. The earlier code goes white in all three, and the new code in none.
 
 ### Left open on purpose
 

@@ -9,9 +9,23 @@ const APP_FILES = __APP_FILES__
 const CACHE = `app-${VERSION}`
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(['/', ...APP_FILES])))
+  event.waitUntil(saveAll())
   self.skipWaiting()
 })
+
+async function saveAll() {
+  const cache = await caches.open(CACHE)
+  await cache.addAll(['/', ...APP_FILES])
+  // For some seconds after a release the old server can still answer. A page from the
+  // old one does not fit the new files, so save nothing, and the browser tries again
+  // on the next visit.
+  const page = await (await cache.match('/')).text()
+  const needed = page.match(/\/assets\/[^"]+/g) ?? []
+  if (needed.some((name) => !APP_FILES.includes(name))) {
+    await caches.delete(CACHE)
+    throw new Error('The page and its files are from two versions')
+  }
+}
 
 // Delete the files of older versions once this one takes over.
 self.addEventListener('activate', (event) => {
@@ -39,6 +53,8 @@ self.addEventListener('fetch', (event) => {
     return
   }
 
-  // Everything else (scripts, styles, fonts, icons): saved copy first.
-  event.respondWith(caches.match(request).then((saved) => saved ?? fetch(request)))
+  // Everything else (scripts, styles, fonts, icons): saved copy first. The page asks for
+  // these with an Origin header, and the server says its answers can differ by Origin.
+  // Without ignoreVary the browser therefore never finds the saved copy.
+  event.respondWith(caches.match(request, { ignoreVary: true }).then((saved) => saved ?? fetch(request)))
 })
