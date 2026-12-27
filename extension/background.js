@@ -1,5 +1,5 @@
-// Change this to your live link after you deploy.
-const APP_URL = 'http://127.0.0.1:8000/'
+// The live app. To try your own copy, use http://127.0.0.1:8000/
+const APP_URL = 'https://fake-job-detector-4hqk.onrender.com/'
 
 chrome.runtime.onInstalled.addListener(() => {
   chrome.contextMenus.create({
