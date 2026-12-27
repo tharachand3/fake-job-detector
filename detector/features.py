@@ -16,8 +16,8 @@ _CLUES = {
         r"\b(?:refundable\s+)?(?:registration|application|processing|security|training|joining|interview|"
         r"onboarding|certificate|verification|enrol?lment|document(?:ation)?|refundable|laptop|kit)"
         r"\s+(?:fees?|charges?|deposit|amount|cost)\b"
-        r"|\b(?:pay|send|deposit|transfer)\s+(?:only\s+|just\s+|us\s+|an?\s+\w+\s+(?:fee\s+)?of\s+)?"
-        r"(?:rs\.?|inr|₹|\$)\s*\d[\d,]*"
+        r"|\b(?:pay|send|deposit|transfer)\s+(?:only\s+|just\s+|us\s+|(?:an?|the)\s+\w+\s+(?:\w+\s+)?of\s+)?"
+        r"(?:(?:rs\.?|inr|₹|\$)\s*\d[\d,]*|\d[\d,]*\s*(?:/-|(?:rs|rupees|inr)\b))"
         r"|\brefundable\b",
     ),
     "urgency": (
@@ -64,8 +64,35 @@ _CLUES = {
 CLUE_NAMES = list(_CLUES)
 CLUE_LABELS = {name: label for name, (label, _) in _CLUES.items()}
 _PATTERNS = {name: re.compile(p, re.IGNORECASE) for name, (_, p) in _CLUES.items()}
-# "We never charge a registration fee" must not count as asking for money.
-_NEGATION = re.compile(r"\b(?:no|not|never|without|don't|doesn't|won't)\b[^.!?\n]*$", re.IGNORECASE)
+# "We never charge a registration fee" must not count as asking for money, but
+# "Do not worry, pay Rs 999" must. So a "no" only counts in the same part of the
+# sentence: these words and signs start a new part.
+_NEW_PART = re.compile(
+    r"[.!?\n]|\b(?:just|only|but)\b"
+    r"|,\s*(?=(?:so|please|kindly|the|your|you|pay|send|deposit|transfer)\b)",
+    re.IGNORECASE,
+)
+_NO_BEFORE = re.compile(r"\b(?:no|not|never|without(?!\s+fail\b)|\w+n['’]t)\b", re.IGNORECASE)
+_NO_AFTER = re.compile(
+    r"\s*(?:[:-]|is|are|will be)?\s*"
+    r"(?:nil\b|(?:not|never)\s+(?:required|needed|charged|collected|taken|applicable)\b)",
+    re.IGNORECASE,
+)
+# "We will pay Rs 15,000 per month" is a stipend, not a fee.
+_EMPLOYER_PAYS = re.compile(
+    r"\b(?:we|company|employer|firm|client)(?:['’]ll|\s+(?:will|shall|can))?\s+(?:pay|send|deposit|transfer)$",
+    re.IGNORECASE,
+)
+_NEARBY = 60  # letters to look at on each side of a match
+
+
+def _is_harmless(text: str, match: re.Match) -> bool:
+    """True when the words around a match say that nobody has to pay or share anything."""
+    first_word = re.match(r"\w*", match.group()).group()
+    before = text[max(0, match.start() - _NEARBY) : match.start()] + first_word
+    after = text[match.end() : match.end() + _NEARBY]
+    same_part = _NEW_PART.split(before)[-1]
+    return bool(_NO_BEFORE.search(same_part) or _NO_AFTER.match(after) or _EMPLOYER_PAYS.search(before))
 
 
 def find_clues(text: str) -> dict[str, str]:
@@ -73,8 +100,7 @@ def find_clues(text: str) -> dict[str, str]:
     found = {}
     for name, pattern in _PATTERNS.items():
         for match in pattern.finditer(text):
-            before = text[max(0, match.start() - 40) : match.start()]
-            if name in ("asks_money", "sensitive_info") and _NEGATION.search(before):
+            if name in ("asks_money", "sensitive_info") and _is_harmless(text, match):
                 continue
             found[name] = match.group().strip()
             break

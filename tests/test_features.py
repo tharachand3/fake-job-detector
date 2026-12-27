@@ -5,6 +5,16 @@ from detector.features import find_clues, normalise
 SHOULD_MATCH = [
     ("asks_money", "Pay a refundable registration fee of Rs 999 to confirm"),
     ("asks_money", "Send ₹1,500 for your training kit"),
+    # A "no" about something else must not hide the demand for money.
+    ("asks_money", "Do not worry, the security deposit of Rs 2500 will be returned"),
+    ("asks_money", "No need to visit the office, just pay Rs 2500 for the laptop"),
+    ("asks_money", "Don't delay, pay the training fee today"),
+    ("asks_money", "No interview, pay registration fee of Rs 999"),
+    ("asks_money", "Without fail pay Rs 999"),
+    # The ways Indians write an amount.
+    ("asks_money", "Please pay 2500 rs for the laptop"),
+    ("asks_money", "Please pay 2500/- for the laptop"),
+    ("asks_money", "Pay the total amount of Rs 2500"),
     ("urgency", "Reply within 24 hours or the seat is gone"),
     ("free_email", "Write to hr.team@gmail.com"),
     ("chat_only", "Contact HR on Telegram @hiring_desk"),
@@ -19,6 +29,13 @@ SHOULD_NOT_MATCH = [
     ("asks_money", "We never charge a registration fee at any stage"),
     ("asks_money", "There is no application fee."),
     ("asks_money", "You will manage client payments and fee schedules"),
+    ("asks_money", "We don’t charge any registration fee"),  # the curly ’ that phones type
+    ("asks_money", "We do not charge any application, processing or registration fee."),
+    ("asks_money", "Registration fee is not charged at any stage"),
+    ("asks_money", "Registration fee: Nil"),
+    # Here the company pays the student.
+    ("asks_money", "We will pay Rs 15,000 per month as stipend"),
+    ("asks_money", "The company will pay Rs 15,000 per month"),
     ("free_email", "Write to careers@acme.example"),
     ("no_interview", "The interview is on Monday"),
     ("sensitive_info", "Experience with bank reconciliation"),
