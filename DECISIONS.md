@@ -146,3 +146,17 @@ Two more mistakes were in the same clue. "We will **pay Rs 15,000** per month as
 
 **Checked.** In a real browser, swapping the words the way Translate does. The old page went blank with a `removeChild` error, and the new one shows the verdict. Not yet tried with Translate itself on a phone.
 
+### 10. The sticky button strip covered the box it belongs to
+
+**What was wrong.** On a phone 360 px wide and 640 px tall, the strip with the Check button sat on top of the Paste button. While the free server woke up, the strip also held the notice, grew to 260 px and hid the whole message box, just when the notice said "Paste your message meanwhile". On a zoomed page it could cover the full screen.
+
+**Options.**
+
+1. Make the headline or the notice smaller. It only moves the problem to the next phone size.
+2. Never stick. Then a long message pushes the button far down, which is why it sticks at all.
+3. Stick only when it helps: when there is text to check, and the screen is tall enough.
+
+**Chosen: 3.** One CSS rule asks whether the box is still showing its placeholder (`:has(textarea:placeholder-shown)`), and one asks for the screen height.
+
+**Checked.** Pictures at 360 x 640, before and after, with the server awake and asleep.
+

@@ -153,6 +153,13 @@ textarea::placeholder { color: var(--ink-soft); opacity: 0.85; }
   padding: 0.75rem var(--pad) max(0.875rem, env(safe-area-inset-bottom));
   background: linear-gradient(to bottom, rgb(242 243 248 / 0), var(--paper) 1rem);
 }
+/* But not while the box is empty, or it would cover the Paste button on a small
+   phone, and not on a short or zoomed screen, where it would cover everything. */
+.intake:has(textarea:placeholder-shown) .dock { position: static; background: none; }
+@media (max-height: 34rem) { .dock { position: static; background: none; } }
+/* Room for the sticky button when Tab scrolls to something behind it. */
+html { scroll-padding-bottom: 8rem; }
+html:has(.server p, .error) { scroll-padding-bottom: 16rem; }
 .cta {
   width: 100%;
   min-height: 3.75rem;
