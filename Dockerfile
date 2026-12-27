@@ -20,4 +20,6 @@ COPY models/ models/
 COPY --from=web /web/dist web/dist
 RUN useradd --create-home app
 USER app
-CMD ["sh", "-c", "uvicorn api.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
+# No access log: a shared message can arrive in the address (/?text=...), and the page
+# promises that nothing is saved.
+CMD ["sh", "-c", "uvicorn api.main:app --host 0.0.0.0 --port ${PORT:-8000} --no-access-log"]

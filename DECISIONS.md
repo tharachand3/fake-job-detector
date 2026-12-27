@@ -186,5 +186,18 @@ Two more mistakes were in the same clue. "We will **pay Rs 15,000** per month as
 
 **Chosen: 2.** Three lines, and the scores do not change. "Measure first" is the lesson here: reading the code, the model's own maths looks like the slow part, and it is not.
 
-**Checked.** All tests, and the timing above (a 4-core machine, median of three runs).
+**Checked.** All tests, and the timing above (a 4-core machine, two or three runs of each).
+
+### 13. "Nothing is saved" was not always true
+
+**What was wrong.** When a message is shared from WhatsApp, it travels in the address (`/?text=...`). Normally the phone answers that address itself. But when the saved copy is missing, for example after clearing the browser's data, the address goes to the server, and the server wrote every address into its log, message included. The page promises "Checked, then forgotten. Nothing is saved."
+
+**Options.**
+
+1. Share with POST, so the message is not in the address. Cleaner, but then the server must also handle that form when no saved copy exists.
+2. Switch the server's access log off.
+
+**Chosen: 2.** One word in the Dockerfile keeps the promise. Errors are still logged. The hosting company may keep its own log of addresses, which the app cannot control, so option 1 is the next step if this app grows.
+
+**Checked.** With the setting, opening `/?text=...` on a local server leaves no line in the log.
 
