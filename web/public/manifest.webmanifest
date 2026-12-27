@@ -7,7 +7,6 @@
   "start_url": "/?source=app",
   "scope": "/",
   "display": "standalone",
-  "orientation": "portrait",
   "background_color": "#f2f3f8",
   "theme_color": "#f2f3f8",
   "categories": ["utilities", "security"],

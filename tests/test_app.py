@@ -38,6 +38,11 @@ def test_a_maskable_icon_lets_android_shape_it():
     assert any(icon.get("purpose") == "maskable" for icon in MANIFEST["icons"])
 
 
+def test_the_installed_app_turns_with_the_phone():
+    # Some people have their phone fixed sideways, for example on a wheelchair.
+    assert "orientation" not in MANIFEST
+
+
 def test_the_app_appears_in_the_share_menu_for_text():
     target = MANIFEST["share_target"]
     assert target["method"] == "GET"
